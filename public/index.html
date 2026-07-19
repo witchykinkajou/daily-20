@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1115">
+<title>Daily 20</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+  :root {
+    --bg:#0f1115; --card:#181c24; --card2:#1f2430; --line:#2a3040;
+    --text:#e8eaf0; --dim:#8b93a7; --green:#3fb950; --gold:#e3b341;
+    --blue:#58a6ff; --purple:#bc8cff; --red:#f85149; --flame:#ff7a18;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding-bottom:40px; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:8px 0 4px; }
+  h1 { font-size:20px; letter-spacing:0.5px; }
+  h1 span { color:var(--flame); }
+  .level-chip { background:var(--card2); border:1px solid var(--line); border-radius:20px; padding:6px 12px; font-size:13px; font-weight:600; }
+  .xpbar { height:8px; background:var(--card2); border-radius:4px; margin:10px 0 2px; overflow:hidden; }
+  .xpbar > div { height:100%; background:linear-gradient(90deg,var(--gold),var(--flame)); border-radius:4px; transition:width .6s ease; }
+  .xplabel { font-size:12px; color:var(--dim); display:flex; justify-content:space-between; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:14px; }
+  .streak-row { display:flex; gap:12px; margin-top:14px; }
+  .stat-box { flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 10px; text-align:center; }
+  .stat-box .big { font-size:28px; font-weight:800; }
+  .stat-box .lbl { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+  .flame { color:var(--flame); }
+  .today-head { display:flex; justify-content:space-between; align-items:baseline; }
+  .today-head h2 { font-size:17px; }
+  .phase-tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 8px; border-radius:10px; background:var(--card2); border:1px solid var(--line); }
+  .daymeta { color:var(--dim); font-size:13px; margin-top:4px; }
+  details { margin-top:12px; background:var(--card2); border-radius:12px; padding:10px 12px; }
+  summary { cursor:pointer; font-weight:600; font-size:14px; }
+  .wo-block { margin-top:8px; font-size:14px; line-height:1.55; }
+  .wo-block b { color:var(--gold); }
+  .wo-block .ext { color:var(--dim); font-size:13px; margin-top:6px; }
+  .btn-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  button { border:none; border-radius:12px; padding:14px 10px; font-size:15px; font-weight:700; cursor:pointer; color:#fff; }
+  .b-full { background:var(--green); grid-column:1 / -1; font-size:17px; padding:18px; }
+  .b-emerg { background:#2f6feb; }
+  .b-sport { background:#8957e5; }
+  .b-sick { background:#57606a; }
+  .b-clear { background:transparent; border:1px solid var(--line); color:var(--dim); }
+  .toggles { display:flex; gap:10px; margin-top:12px; }
+  .tog { flex:1; text-align:center; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--card2); color:var(--dim); font-weight:600; font-size:14px; cursor:pointer; user-select:none; }
+  .tog.on { border-color:var(--gold); color:var(--gold); background:rgba(227,179,65,0.1); }
+  .done-banner { text-align:center; padding:10px 0 2px; }
+  .done-banner .big { font-size:40px; }
+  .done-banner p { color:var(--dim); font-size:14px; margin-top:4px; }
+  .heatmap { display:grid; grid-template-rows:repeat(7,10px); grid-auto-flow:column; grid-auto-columns:10px; gap:3px; overflow-x:auto; padding:4px 0 8px; }
+  .cell { width:10px; height:10px; border-radius:2px; background:var(--card2); }
+  .cell.full { background:var(--green); } .cell.ext { background:var(--gold); }
+  .cell.emergency { background:var(--blue); } .cell.sport { background:var(--purple); }
+  .cell.sick { background:#6e7681; } .cell.miss { background:rgba(248,81,73,0.45); }
+  .cell.today { outline:2px solid #fff; outline-offset:1px; }
+  .cell.past { cursor:pointer; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--dim); margin-top:6px; }
+  .legend span::before { content:"■ "; }
+  .lg-full::before { color:var(--green); } .lg-ext::before { color:var(--gold); }
+  .lg-em::before { color:var(--blue); } .lg-sp::before { color:var(--purple); }
+  .lg-sick::before { color:#6e7681; } .lg-miss::before { color:rgba(248,81,73,0.45); }
+  .badges { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin-top:10px; }
+  .badge { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 6px; text-align:center; opacity:0.35; }
+  .badge.won { opacity:1; border-color:var(--gold); box-shadow:0 0 12px rgba(227,179,65,0.15); }
+  .badge .ico { font-size:24px; }
+  .badge .nm { font-size:11px; font-weight:700; margin-top:4px; }
+  .badge .ds { font-size:10px; color:var(--dim); margin-top:2px; }
+  h3 { font-size:15px; margin-bottom:4px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--card2); border:1px solid var(--gold); color:var(--text); padding:12px 20px; border-radius:14px; font-weight:700; z-index:99; box-shadow:0 8px 30px rgba(0,0,0,0.5); text-align:center; max-width:90vw; }
+  .hidden { display:none; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .modal { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; width:100%; max-width:400px; }
+  input[type=password], input[type=text] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:16px; margin-top:10px; }
+  .subtext { color:var(--dim); font-size:13px; margin-top:8px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DAILY <span>20</span></h1>
+    <div class="level-chip" id="levelChip">...</div>
+  </header>
+  <div class="xpbar"><div id="xpFill" style="width:0%"></div></div>
+  <div class="xplabel"><span id="xpNow"></span><span id="xpNext"></span></div>
+
+  <div class="streak-row">
+    <div class="stat-box"><div class="big flame" id="streakNum">0</div><div class="lbl">🔥 streak</div></div>
+    <div class="stat-box"><div class="big" id="dayNum">-</div><div class="lbl">day / 365</div></div>
+    <div class="stat-box"><div class="big" id="totalDone">0</div><div class="lbl">logged</div></div>
+  </div>
+
+  <div class="card" id="todayCard"></div>
+
+  <div class="card">
+    <h3>The Season</h3>
+    <div class="heatmap" id="heatmap"></div>
+    <div class="legend">
+      <span class="lg-full">Full</span><span class="lg-ext">Full + EXT</span>
+      <span class="lg-em">Emergency</span><span class="lg-sp">Sport</span>
+      <span class="lg-sick">Sick</span><span class="lg-miss">Missed</span>
+    </div>
+    <p class="subtext">Tap any past square to log or fix a day.</p>
+  </div>
+
+  <div class="card">
+    <h3>Trophy Case</h3>
+    <div class="badges" id="badges"></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="pinModal">
+  <div class="modal">
+    <h3>Enter PIN</h3>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN">
+    <div class="btn-grid"><button class="b-full" onclick="submitPin()">Unlock</button></div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="pastModal">
+  <div class="modal">
+    <h3 id="pastTitle">Log day</h3>
+    <p class="subtext" id="pastMeta"></p>
+    <div class="toggles">
+      <div class="tog" id="pTog5" onclick="this.classList.toggle('on')">+5 EXT</div>
+      <div class="tog" id="pTog25" onclick="this.classList.toggle('on')">+25 EXT</div>
+    </div>
+    <div class="btn-grid">
+      <button class="b-full" onclick="logPast('full')">Did the 20</button>
+      <button class="b-emerg" onclick="logPast('emergency')">Emergency 20</button>
+      <button class="b-sport" onclick="logPast('sport')">Sport swap</button>
+      <button class="b-sick" onclick="logPast('sick')">Sick day</button>
+      <button class="b-clear" onclick="clearPast()">Clear entry</button>
+      <button class="b-clear" onclick="closePast()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+// ============ PROGRAM DATA ============
+const START = new Date(2026, 6, 19); // Jul 19, 2026 (local)
+const DAY_TYPES = ["Miles","Linear","Antidote","Engine","Lateral","Roam","Build"]; // getDay(): 0=Sun -> index 6 handled below
+const TYPE_BY_DOW = {0:"Build",1:"Miles",2:"Linear",3:"Antidote",4:"Engine",5:"Lateral",6:"Roam"};
+const TYPE_EMOJI = {Build:"🏗️",Miles:"🏃",Linear:"📏",Antidote:"🧘",Engine:"🚴",Lateral:"↔️",Roam:"🎒"};
+
+const WORKOUTS = {
+  Eccentric: {
+    tempo: "4-second lowers on everything. Own the way down.",
+    Build:   {main:"Reset + prime (5 min) → 4 rounds continuous: Push-Up 4-sec x8 · KB Goblet Squat 4-sec x8 · TRX Row 4-sec x10 · Dead Bug x5/side → 2-min strong fan bike → breathe.", ext5:"Carry ladder: farmer 40s, suitcase 30s/side, sandbag hug 40s.", ext25:"2nd circuit: 1-arm RDL, half-kneel press, Pallof x4 rounds + 8-min Z2 bike."},
+    Miles:   {main:"2-min walk → 16-min Zone 2 run (conversational, nose breathing) → 2-min walk down.", ext5:"Core: side plank 30s/side, dead bug, bird dog, x2.", ext25:"Make it 40-min Z2 + 4 strides + calf/hip stretch."},
+    Linear:  {main:"Reset (4 min) → 14-min circuit: DB Floor Press 4-sec x8 · 1-Arm RDL 4-sec x6/side · Split Squat 4-sec x6/side · Pallof x8/side → down-shift.", ext5:"Vest push-up block: 3x8 with 4-sec lowers + planks.", ext25:"Pump block (curls/triceps/lat raises) + 8-min Z2 bike."},
+    Antidote:{main:"20-min timed flow: 90/90 breathing → seiza → hip switches → hip flexor → adductor rock → T-spine rotations → world's greatest → dead bug/bird dog → side+front plank → crawl + box breathing.", ext5:"Dead hangs 3x30s + calf stretch.", ext25:"Repeat the flow slower + 10-min walk."},
+    Engine:  {main:"Pick: A) bike 14-min Z2 with 15-sec pickup every 2 min · B) 20-min vest walk 10-15 lb · C) jump rope 10 x 40/20.", ext5:"5 x 20/10 bike sprints.", ext25:"Extend vest walk to 45 min or add 20-min easy spin."},
+    Lateral: {main:"Reset (4 min) → 14-min circuit: DB Lateral Lunge 4-sec x6/side · 1-Arm Row 4-sec x8/side · Sandbag Rotational Lift slow x6/side · Side Plank reach 30s/side → down-shift.", ext5:"5-min easy jump rope.", ext25:"2nd circuit: cossack, chops, TRX row + 8-min Z2."},
+    Roam:    {main:"Pick: A) 20-min vest ruck 10-15 lb · B) 20-min Z2 fan bike · C) 20+ min real play with the kids (counts fully, do 2-min resets after).", ext5:"World's greatest x4/side + dead hangs.", ext25:"Stretch the ruck to 45 min."}
+  },
+  Isometric: {
+    tempo: "3-4 second pauses at the hardest position. Strength where you're weakest.",
+    Build:   {main:"Reset + prime (5 min) → 4 rounds: Push-Up 3-sec pause x6 · Goblet Squat pause x6 · TRX Row hold-at-top x8 · Pallof 5-sec holds x6/side → bike 4 x 15/15 → breathe.", ext5:"Carries with 3-sec dead stops every 5 steps.", ext25:"2nd circuit: paused RDL, press holds, 40-sec side planks + surge bike."},
+    Miles:   {main:"2-min walk → 15-min run: Z2 base + 1-min tempo surges at min 5, 9, 13 → walk down.", ext5:"One more surge cycle.", ext25:"40 min with 5 surges + strides + stretch."},
+    Linear:  {main:"Reset (4 min) → 14-min circuit: Floor Press 3-sec pause x6 · RDL pause-at-knee x6/side · Split Squat pause x5/side · Suitcase Carry 20 steps/side → down-shift.", ext5:"Vest plank-and-press block x2.", ext25:"Pump block with squeeze-holds + tempo bike 30/60."},
+    Antidote:{main:"Active iso flow: deep squat hold 90s total · hip flexor active 45s/side · adductor end-range holds · T-spine holds · SLDL iso 30s/side · dead bug 5-sec + bird dog 5-sec · side plank 40s/side · dead hangs + box breathing.", ext5:"Wall sit 2x45s + calf iso holds.", ext25:"Repeat flow + 10-min walk."},
+    Engine:  {main:"Pick: A) bike 8 x 30-sec hard / 60-sec easy · B) vest walk 15-20 lb, 2-min brisk / 1-min fast alternating · C) rope 8 x 30/30 + 4-min steady.", ext5:"2 more intervals.", ext25:"Add 20-min Z2 + hamstring/calf stretch."},
+    Lateral: {main:"Reset (4 min) → 14-min circuit: Lateral Lunge pause x5/side · 1-Arm Row hold x6/side · Sandbag Rotational Lift pause-at-top x5/side · Side Plank + band row 30s + 4/side → down-shift.", ext5:"SL RDL iso holds 3 x 20s/side.", ext25:"2nd circuit (cossack pause, chop holds, TRX) + rope intervals."},
+    Roam:    {main:"Pick: A) 20-min ruck 15-20 lb with posture pauses · B) Z2 bike with pickups every 3 min · C) 20+ min family play (counts, resets after).", ext5:"World's greatest + dead hangs.", ext25:"45-min ruck or second walk."}
+  },
+  Power: {
+    tempo: "Controlled down, explosive up. Speed beats load. When speed dies, the set is over.",
+    Build:   {main:"Reset + prime (5 min) → 4 rounds: Plyo Push-Up (bench) x6 · KB Swing x12 · Slam Ball Rotational Throw x5/side · Jump Split Squat x4/side stick it → VO2: bike 2 x 45-sec near all-out / 45 easy → breathe.", ext5:"2 more VO2 rounds.", ext25:"2nd circuit: box jump combo, explosive TRX row, chest pass, fast carry + 5-min Z2."},
+    Miles:   {main:"3-min build → 14-min fartlek: 8 x 30-sec quick / 75-sec easy jog → walk down. Run tall, run like a QB.", ext5:"4 x 15-sec strides at 85-90%.", ext25:"Add 15-min Z2 tail + full lower stretch."},
+    Linear:  {main:"Reset (4 min) → 14-min rotation 40/20: Explosive Floor Press x6 · KB Swing x12 · Explosive Step-Up x5/side · Fast Pallof press-outs x8/side → down-shift.", ext5:"MB overhead slams + fast sandbag carry x2.", ext25:"Pump block + 6 x 20/10 bike sprints."},
+    Antidote:{main:"Dynamic flow: breathing → hip switches → hip flexor → T-spine → world's greatest → MOVEMENT SKILLS 4 min (high knee skip, lateral skip, carioca, backpedal, shuffle) → fast dead bugs, bird dog, side plank → dead hangs + box breathing.", ext5:"Pogo hops 3x20 + eyes-closed balance 30s/side.", ext25:"Footwork ladder block + slow stretch repeat."},
+    Engine:  {main:"THE NORWEGIAN NOD. Pick: A) bike 3 x 3-min hard / 2-min easy · B) same on foot · C) 10 x 40-sec fast bodyweight cycle / 20 rest.", ext5:"One more 3-min rep = true 4x4.", ext25:"Full recovery, then 15-min Z2 + stretch."},
+    Lateral: {main:"Reset (4 min) → 14-min circuit: Lateral Bound to Stick x4/side · 1-Arm DB Push Press x5/side · Slam Ball Side Toss x5/side · Fast Suitcase Carry 20 steps/side → down-shift.", ext5:"SL KB swings + explosive TRX rows x2.", ext25:"2nd circuit + Tabata bike 20/10 x8."},
+    Roam:    {main:"Pick: A) ruck 20-25 lb + 4 brisk surges (never run in the vest) · B) genuinely easy Z2 spin · C) 20+ min sport or play (counts, resets after).", ext5:"World's greatest + dead hangs.", ext25:"45-min ruck. Easy volume, Sunday is coming."}
+  },
+  Recovery: {
+    tempo: "Recovery week. Easy 20s only. The streak lives, the intensity naps.",
+    any: {main:"Pick any: Antidote flow · 20-min Z2 walk/ruck (light) · easy spin · easy play with the kids. Emergency 20 cap doesn't apply this week.", ext5:"Extra stretch or dead hangs.", ext25:"Longer easy walk. That's it. Recover."}
+  }
+};
+
+// ============ GAME DATA ============
+const LEVELS = [
+  {xp:0,    name:"Walk-On"},
+  {xp:60,   name:"Practice Squad"},
+  {xp:150,  name:"Scout Team MVP"},
+  {xp:280,  name:"Third String"},
+  {xp:450,  name:"Backup QB"},
+  {xp:660,  name:"Game Manager"},
+  {xp:900,  name:"Starter"},
+  {xp:1200, name:"Team Captain"},
+  {xp:1550, name:"Franchise QB"},
+  {xp:1950, name:"Pro Bowl"},
+  {xp:2400, name:"All-Pro"},
+  {xp:2900, name:"MVP"},
+  {xp:3450, name:"Hall of Fame"}
+];
+const XP = {full:10, emergency:4, sport:8, sick:0, ext5:3, ext25:7, weekStreakBonus:10, badge:25};
+
+const BADGES = [
+  {id:"first_snap", ico:"🏈", nm:"First Snap", ds:"Log Day 1"},
+  {id:"opening_drive", ico:"🚀", nm:"Opening Drive", ds:"7-day streak"},
+  {id:"full_install", ico:"📖", nm:"Full Install", ds:"21-day streak"},
+  {id:"month_one", ico:"🗓️", nm:"Month One", ds:"30-day streak"},
+  {id:"century_club", ico:"💯", nm:"Century Club", ds:"100 days logged"},
+  {id:"midseason", ico:"⛳", nm:"Midseason Form", ds:"183 days logged"},
+  {id:"playoff_run", ico:"❄️", nm:"Playoff Run", ds:"300 days logged"},
+  {id:"hof_season", ico:"🏆", nm:"The Season", ds:"All 365 logged"},
+  {id:"comeback_kid", ico:"😤", nm:"Comeback Kid", ds:"Log the day after a miss"},
+  {id:"midnight", ico:"🌙", nm:"Midnight Special", ds:"Log between 11pm-12am"},
+  {id:"dawn_patrol", ico:"🌅", nm:"Dawn Patrol", ds:"Log before 6:30am"},
+  {id:"overtime", ico:"⏱️", nm:"Overtime Junkie", ds:"25 extensions"},
+  {id:"perfect_phase", ico:"💎", nm:"Perfect Phase", ds:"A full 28-day phase, zero misses"},
+  {id:"iron_month", ico:"🛡️", nm:"Iron Month", ds:"A calendar month, zero misses"},
+  {id:"road_warrior", ico:"✈️", nm:"Road Warrior", ds:"10 sport swaps"},
+  {id:"break_glass", ico:"🧯", nm:"Break Glass", ds:"First Emergency 20 used"}
+];
+
+// ============ STATE ============
+let entries = {};
+let pinRequired = false;
+let pastDate = null;
+let prevLevel = null, prevBadges = null;
+
+const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const dayNumOf = d => Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - START)/86400000) + 1;
+const dateOfDay = n => addDays(START, n-1);
+
+function phaseOf(dayNum){
+  const w = Math.min(Math.floor((dayNum-1)/7)+1, 52);
+  const cycle = Math.floor((w-1)/13)+1;
+  const cw = ((w-1)%13)+1;
+  let phase = "Recovery";
+  if (cw<=4) phase="Eccentric"; else if (cw<=8) phase="Isometric"; else if (cw<=12) phase="Power";
+  const cruise = (cw===4||cw===8||cw===12);
+  return {week:w, cycle, cw, phase, cruise};
+}
+
+function workoutFor(dayNum, date){
+  const p = phaseOf(dayNum);
+  const type = TYPE_BY_DOW[date.getDay()];
+  if (p.phase === "Recovery") return {p, type, wo: WORKOUTS.Recovery.any, tempo: WORKOUTS.Recovery.tempo};
+  return {p, type, wo: WORKOUTS[p.phase][type], tempo: WORKOUTS[p.phase].tempo};
+}
+
+// ============ SCORING ============
+function computeGame(){
+  const today = new Date(); const todayNum = dayNumOf(today);
+  let xp = 0, logged = 0, extCount = 0, sportCount = 0, emergCount = 0;
+  const lastDay = Math.min(todayNum, 365);
+  const status = {}; // dayNum -> entry or null(miss) for past days
+  for (let n=1; n<=lastDay; n++){
+    const e = entries[fmt(dateOfDay(n))];
+    status[n] = e || null;
+    if (e){
+      logged++;
+      xp += XP[e.status] || 0;
+      if (e.ext5){ xp += XP.ext5; extCount++; }
+      if (e.ext25){ xp += XP.ext25; extCount++; }
+      if (e.status==="sport") sportCount++;
+      if (e.status==="emergency") emergCount++;
+    }
+  }
+  // streak: consecutive logged days ending today (or yesterday if today unlogged)
+  let streak = 0, n = todayNum;
+  if (n>=1 && n<=365 && !status[n]) n--;
+  while (n>=1 && status[n]){ streak++; n--; }
+  xp += Math.floor(streak/7) * XP.weekStreakBonus;
+
+  // badges
+  const won = new Set();
+  const has = id => won.add(id);
+  if (status[1]) has("first_snap");
+  if (streak>=7) has("opening_drive");
+  if (streak>=21) has("full_install");
+  if (streak>=30) has("month_one");
+  if (logged>=100) has("century_club");
+  if (logged>=183) has("midseason");
+  if (logged>=300) has("playoff_run");
+  if (logged>=365) has("hof_season");
+  if (extCount>=25) has("overtime");
+  if (sportCount>=10) has("road_warrior");
+  if (emergCount>=1) has("break_glass");
+  for (let k=2; k<=lastDay; k++){ if (status[k] && !status[k-1]) { has("comeback_kid"); break; } }
+  for (const key in entries){
+    const t = new Date(entries[key].loggedAt);
+    if (!isNaN(t)){
+      if (t.getHours()===23) has("midnight");
+      if (t.getHours()<6 || (t.getHours()===6 && t.getMinutes()<30)) has("dawn_patrol");
+    }
+  }
+  // perfect phase: any 28-day block (phase boundaries) fully logged
+  for (let c=0;c<4;c++) for (let ph=0;ph<3;ph++){
+    const startD = c*91 + ph*28 + 1, endD = startD + 27;
+    if (endD <= lastDay){
+      let ok = true;
+      for (let k=startD;k<=endD;k++) if (!status[k]){ ok=false; break; }
+      if (ok){ has("perfect_phase"); break; }
+    }
+  }
+  // iron month: any full calendar month within the year fully logged
+  const months = {};
+  for (let k=1;k<=365;k++){ const d=dateOfDay(k); const mk=`${d.getFullYear()}-${d.getMonth()}`; (months[mk]=months[mk]||[]).push(k); }
+  for (const mk in months){
+    const days = months[mk];
+    if (days[days.length-1] <= lastDay && days.length>=28){
+      if (days.every(k=>status[k])) { has("iron_month"); break; }
+    }
+  }
+  xp += won.size * XP.badge;
+
+  let li = 0;
+  for (let i=0;i<LEVELS.length;i++) if (xp>=LEVELS[i].xp) li = i;
+  return {xp, streak, logged, level:li, won, status, todayNum, lastDay};
+}
+
+// ============ RENDER ============
+function render(celebrate){
+  const g = computeGame();
+  const lvl = LEVELS[g.level];
+  const next = LEVELS[g.level+1];
+  document.getElementById("levelChip").textContent = `Lv ${g.level+1} · ${lvl.name}`;
+  const pct = next ? Math.min(100, ((g.xp-lvl.xp)/(next.xp-lvl.xp))*100) : 100;
+  document.getElementById("xpFill").style.width = pct+"%";
+  document.getElementById("xpNow").textContent = `${g.xp} XP`;
+  document.getElementById("xpNext").textContent = next ? `${next.xp-g.xp} to ${next.name}` : "MAX LEVEL 🏆";
+  document.getElementById("streakNum").textContent = g.streak;
+  document.getElementById("totalDone").textContent = g.logged;
+
+  const today = new Date();
+  const tn = dayNumOf(today);
+  document.getElementById("dayNum").textContent = (tn>=1 && tn<=365) ? tn : (tn<1 ? `T-${1-tn}` : "DONE");
+  renderToday(today, tn, g);
+  renderHeatmap(g);
+  renderBadges(g);
+
+  if (celebrate){
+    if (prevLevel!==null && g.level>prevLevel) toast(`LEVEL UP! You are now ${LEVELS[g.level].name} 🎉`, true);
+    else if (prevBadges!==null){
+      for (const b of BADGES) if (g.won.has(b.id) && !prevBadges.has(b.id)) { toast(`${b.ico} Badge earned: ${b.nm}!`, true); break; }
+    }
+  }
+  prevLevel = g.level; prevBadges = g.won;
+}
+
+function renderToday(today, tn, g){
+  const card = document.getElementById("todayCard");
+  if (tn < 1){
+    card.innerHTML = `<h2>Season starts July 19, 2026</h2><p class="daymeta">${1-tn} day(s) to Day 1. Rest up.</p>`;
+    return;
+  }
+  if (tn > 365){
+    card.innerHTML = `<div class="done-banner"><div class="big">🏆</div><h2>Season complete.</h2><p>365 days. Start the next season whenever you're ready.</p></div>`;
+    return;
+  }
+  const {p, type, wo, tempo} = workoutFor(tn, today);
+  const e = entries[fmt(today)];
+  const dateStr = today.toLocaleDateString("en-US",{weekday:"long", month:"long", day:"numeric"});
+  let html = `
+    <div class="today-head"><h2>${TYPE_EMOJI[type]} ${type === "Build" ? "Sunday Build" : type}</h2>
+    <span class="phase-tag">${p.phase}${p.cruise ? " · CRUISE" : ""} · C${p.cycle}</span></div>
+    <div class="daymeta">Day ${tn} · ${dateStr} · Week ${p.week}</div>
+    <details ${e ? "" : "open"}><summary>Today's 20</summary>
+      <div class="wo-block">
+        <b>${tempo}</b><br>${wo.main}
+        <div class="ext"><b>+5:</b> ${wo.ext5}<br><b>+25:</b> ${wo.ext25}</div>
+        ${p.cruise ? '<div class="ext"><b>Cruise week:</b> RPE cap 6, skip extensions.</div>' : ""}
+      </div>
+    </details>`;
+  if (e){
+    const labels = {full:"Full workout", emergency:"Emergency 20", sport:"Sport swap", sick:"Sick day"};
+    const exts = [e.ext5?"+5":null, e.ext25?"+25":null].filter(Boolean).join(" ");
+    html += `<div class="done-banner"><div class="big">${e.status==="sick"?"🤒":"✅"}</div>
+      <p><b>${labels[e.status]}${exts?" "+exts:""}</b> logged. Streak secured. See you tomorrow.</p></div>
+      <div class="btn-grid"><button class="b-clear" onclick="clearDay('${fmt(today)}')">Undo today</button></div>`;
+  } else {
+    html += `
+      <div class="toggles">
+        <div class="tog" id="tog5" onclick="this.classList.toggle('on')">+5 EXT</div>
+        <div class="tog" id="tog25" onclick="this.classList.toggle('on')">+25 EXT</div>
+      </div>
+      <div class="btn-grid">
+        <button class="b-full" onclick="logToday('full')">✅ DID THE 20</button>
+        <button class="b-emerg" onclick="logToday('emergency')">🧯 Emergency 20</button>
+        <button class="b-sport" onclick="logToday('sport')">🏓 Sport swap</button>
+        <button class="b-sick" style="grid-column:1 / -1" onclick="logToday('sick')">🤒 Sick day</button>
+      </div>`;
+  }
+  card.innerHTML = html;
+}
+
+function renderHeatmap(g){
+  const hm = document.getElementById("heatmap");
+  hm.innerHTML = "";
+  for (let n=1;n<=365;n++){
+    const d = dateOfDay(n);
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    const e = entries[fmt(d)];
+    if (n <= g.lastDay){
+      if (e){
+        if (e.status==="full" && (e.ext5||e.ext25)) cell.classList.add("ext");
+        else cell.classList.add(e.status==="full"?"full":e.status);
+      } else if (n < g.todayNum) cell.classList.add("miss");
+      cell.classList.add("past");
+      cell.onclick = () => openPast(d, n);
+    }
+    if (n === g.todayNum) cell.classList.add("today");
+    cell.title = `Day ${n} · ${fmt(d)}`;
+    hm.appendChild(cell);
+  }
+  const t = document.querySelector(".cell.today");
+  if (t) t.scrollIntoView({inline:"center", block:"nearest"});
+}
+
+function renderBadges(g){
+  const el = document.getElementById("badges");
+  el.innerHTML = BADGES.map(b =>
+    `<div class="badge ${g.won.has(b.id)?"won":""}"><div class="ico">${b.ico}</div><div class="nm">${b.nm}</div><div class="ds">${b.ds}</div></div>`
+  ).join("");
+}
+
+// ============ ACTIONS ============
+function getPin(){ return localStorage.getItem("d20pin") || ""; }
+async function api(method, url, body){
+  const r = await fetch(url, {method, headers:{"Content-Type":"application/json","X-Pin":getPin()}, body: body?JSON.stringify(body):undefined});
+  if (r.status===401){ showPinModal(); throw new Error("pin"); }
+  return r.json();
+}
+
+async function logToday(status){
+  const ext5 = document.getElementById("tog5")?.classList.contains("on");
+  const ext25 = document.getElementById("tog25")?.classList.contains("on");
+  const res = await api("POST","/api/log",{date:fmt(new Date()), status, ext5, ext25, loggedAt:new Date().toISOString()});
+  entries = res.entries;
+  if (status!=="sick") fireConfetti(status==="full");
+  render(true);
+}
+
+async function clearDay(date){
+  const res = await api("DELETE",`/api/log/${date}`);
+  entries = res.entries; render(false);
+}
+
+function openPast(d, n){
+  pastDate = fmt(d);
+  document.getElementById("pastTitle").textContent = `Day ${n} · ${d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}`;
+  const e = entries[pastDate];
+  document.getElementById("pastMeta").textContent = e ? `Currently logged: ${e.status}${e.ext5?" +5":""}${e.ext25?" +25":""}` : "Not logged yet.";
+  document.getElementById("pTog5").classList.toggle("on", !!(e&&e.ext5));
+  document.getElementById("pTog25").classList.toggle("on", !!(e&&e.ext25));
+  document.getElementById("pastModal").classList.remove("hidden");
+}
+function closePast(){ document.getElementById("pastModal").classList.add("hidden"); }
+async function logPast(status){
+  const ext5 = document.getElementById("pTog5").classList.contains("on");
+  const ext25 = document.getElementById("pTog25").classList.contains("on");
+  const res = await api("POST","/api/log",{date:pastDate, status, ext5, ext25, loggedAt:new Date().toISOString()});
+  entries = res.entries; closePast(); render(true);
+}
+async function clearPast(){
+  const res = await api("DELETE",`/api/log/${pastDate}`);
+  entries = res.entries; closePast(); render(false);
+}
+
+// ============ PIN ============
+function showPinModal(){ document.getElementById("pinModal").classList.remove("hidden"); }
+async function submitPin(){
+  localStorage.setItem("d20pin", document.getElementById("pinInput").value);
+  const r = await fetch("/api/verify-pin",{headers:{"X-Pin":getPin()}});
+  const j = await r.json();
+  if (j.ok){ document.getElementById("pinModal").classList.add("hidden"); toast("Unlocked 🔓"); }
+  else toast("Wrong PIN");
+}
+
+// ============ FX ============
+function fireConfetti(big){
+  if (typeof confetti !== "function") return;
+  confetti({particleCount: big?140:60, spread: big?85:60, origin:{y:0.7}});
+  if (big) setTimeout(()=>confetti({particleCount:80, angle:60, spread:60, origin:{x:0}}),250),
+           setTimeout(()=>confetti({particleCount:80, angle:120, spread:60, origin:{x:1}}),400);
+}
+let toastTimer;
+function toast(msg, long){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.add("hidden"), long?4000:2200);
+}
+
+// ============ INIT ============
+(async function(){
+  try {
+    const res = await fetch("/api/state");
+    const j = await res.json();
+    entries = j.entries || {}; pinRequired = j.pinRequired;
+    render(false);
+  } catch(e){
+    document.getElementById("todayCard").innerHTML = "<h2>Can't reach the server</h2><p class='daymeta'>Check that the Repl is running.</p>";
+  }
+})();
+</script>
+</body>
+</html>

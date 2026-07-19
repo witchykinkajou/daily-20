@@ -1,0 +1,15 @@
+{
+  "name": "daily-20-streak",
+  "version": "1.0.0",
+  "description": "365-day streak tracker for the Daily 20 program",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.0"
+  }
+}
