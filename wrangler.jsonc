@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "daily-20",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-06-01",
+
+  // Serves public/ directly from Cloudflare's edge. Requests that don't match
+  // a file here (i.e. /api/*) fall through to the Worker.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+
+  // Run `npm run kv:create` and paste the returned id below.
+  "kv_namespaces": [
+    {
+      "binding": "DAILY20",
+      "id": "PASTE_KV_NAMESPACE_ID_HERE"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+}

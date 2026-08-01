@@ -74,6 +74,8 @@
   .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--card2); border:1px solid var(--gold); color:var(--text); padding:12px 20px; border-radius:14px; font-weight:700; z-index:99; box-shadow:0 8px 30px rgba(0,0,0,0.5); text-align:center; max-width:90vw; }
   .hidden { display:none; }
   .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  /* Must out-specify .modal-bg's display:flex, which is declared after .hidden. */
+  .modal-bg.hidden, .toast.hidden { display:none; }
   .modal { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; width:100%; max-width:400px; }
   input[type=password], input[type=text] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:16px; margin-top:10px; }
   .subtext { color:var(--dim); font-size:13px; margin-top:8px; line-height:1.5; }
@@ -111,13 +113,25 @@
     <h3>Trophy Case</h3>
     <div class="badges" id="badges"></div>
   </div>
+
+  <div class="card">
+    <h3>Your Data</h3>
+    <p class="subtext">Logged in as <b id="whoami">—</b>. Every entry is yours — pull it down as JSON whenever you want.</p>
+    <div class="btn-grid">
+      <button class="b-clear" onclick="exportData()">⬇︎ Download my data</button>
+      <button class="b-clear" onclick="signOut()">Switch profile</button>
+    </div>
+  </div>
 </div>
 
-<div class="modal-bg hidden" id="pinModal">
+<div class="modal-bg hidden" id="authModal">
   <div class="modal">
-    <h3>Enter PIN</h3>
-    <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN">
-    <div class="btn-grid"><button class="b-full" onclick="submitPin()">Unlock</button></div>
+    <h3>Who's training?</h3>
+    <p class="subtext">Pick a name and a PIN. A new name starts a fresh 365. The same name and PIN gets you back into your season from any device.</p>
+    <input type="text" id="nameInput" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name — letters, numbers, - or _">
+    <input type="password" id="pinInput" placeholder="PIN — 6 characters or more">
+    <p class="subtext" id="authError" style="color:var(--red)"></p>
+    <div class="btn-grid"><button class="b-full" onclick="submitAuth()">Let's go</button></div>
   </div>
 </div>
 
@@ -225,7 +239,6 @@ const BADGES = [
 
 // ============ STATE ============
 let entries = {};
-let pinRequired = false;
 let pastDate = null;
 let prevLevel = null, prevBadges = null;
 
@@ -429,10 +442,13 @@ function renderBadges(g){
 }
 
 // ============ ACTIONS ============
-function getPin(){ return localStorage.getItem("d20pin") || ""; }
+const getProfile = () => localStorage.getItem("d20profile") || "";
+const getPin = () => localStorage.getItem("d20pin") || "";
+const authHeaders = () => ({"Content-Type":"application/json", "X-Profile":getProfile(), "X-Pin":getPin()});
+
 async function api(method, url, body){
-  const r = await fetch(url, {method, headers:{"Content-Type":"application/json","X-Pin":getPin()}, body: body?JSON.stringify(body):undefined});
-  if (r.status===401){ showPinModal(); throw new Error("pin"); }
+  const r = await fetch(url, {method, headers:authHeaders(), body: body?JSON.stringify(body):undefined});
+  if (r.status===401){ showSignIn("Session expired. Sign back in."); throw new Error("auth"); }
   return r.json();
 }
 
@@ -471,14 +487,43 @@ async function clearPast(){
   entries = res.entries; closePast(); render(false);
 }
 
-// ============ PIN ============
-function showPinModal(){ document.getElementById("pinModal").classList.remove("hidden"); }
-async function submitPin(){
-  localStorage.setItem("d20pin", document.getElementById("pinInput").value);
-  const r = await fetch("/api/verify-pin",{headers:{"X-Pin":getPin()}});
-  const j = await r.json();
-  if (j.ok){ document.getElementById("pinModal").classList.add("hidden"); toast("Unlocked 🔓"); }
-  else toast("Wrong PIN");
+// ============ PROFILE ============
+function showSignIn(msg){
+  document.getElementById("authError").textContent = msg || "";
+  document.getElementById("nameInput").value = getProfile();
+  document.getElementById("authModal").classList.remove("hidden");
+}
+
+async function submitAuth(){
+  const profile = document.getElementById("nameInput").value.trim().toLowerCase();
+  const pin = document.getElementById("pinInput").value;
+  if (!/^[a-z0-9_-]{2,24}$/.test(profile)) return showSignIn("Name: 2-24 characters, letters/numbers/-/_ only.");
+  if (pin.length < 6) return showSignIn("PIN needs at least 6 characters.");
+
+  const r = await fetch("/api/auth", {method:"POST", headers:{"Content-Type":"application/json","X-Profile":profile,"X-Pin":pin}});
+  const j = await r.json().catch(()=>({}));
+  if (!j.ok) return showSignIn(j.error || "Couldn't sign in. Try again.");
+
+  localStorage.setItem("d20profile", profile);
+  localStorage.setItem("d20pin", pin);
+  document.getElementById("authModal").classList.add("hidden");
+  toast(j.claimed ? `Season started for ${profile} 🏈` : `Welcome back, ${profile}`);
+  await loadState();
+}
+
+function signOut(){
+  localStorage.removeItem("d20profile");
+  localStorage.removeItem("d20pin");
+  location.reload();
+}
+
+function exportData(){
+  const payload = {profile:getProfile(), exportedAt:new Date().toISOString(), entries};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = `daily20-${getProfile()}-${fmt(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 // ============ FX ============
@@ -497,15 +542,21 @@ function toast(msg, long){
 }
 
 // ============ INIT ============
-(async function(){
+async function loadState(){
   try {
-    const res = await fetch("/api/state");
-    const j = await res.json();
-    entries = j.entries || {}; pinRequired = j.pinRequired;
+    const j = await api("GET","/api/state");
+    entries = j.entries || {};
+    document.getElementById("whoami").textContent = getProfile();
     render(false);
   } catch(e){
-    document.getElementById("todayCard").innerHTML = "<h2>Can't reach the server</h2><p class='daymeta'>Check that the Repl is running.</p>";
+    if (e.message === "auth") return; // sign-in modal is already up
+    document.getElementById("todayCard").innerHTML = "<h2>Can't reach the tracker</h2><p class='daymeta'>Check your connection and reload.</p>";
   }
+}
+
+(function(){
+  if (getProfile() && getPin()) loadState();
+  else showSignIn();
 })();
 </script>
 </body>

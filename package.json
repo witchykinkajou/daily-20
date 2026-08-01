@@ -1,15 +1,15 @@
 {
   "name": "daily-20-streak",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "365-day streak tracker for the Daily 20 program",
-  "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "kv:create": "wrangler kv namespace create DAILY20",
+    "tail": "wrangler tail"
   },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "express": "^4.19.0"
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
