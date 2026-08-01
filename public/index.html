@@ -79,12 +79,27 @@
   .modal { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; width:100%; max-width:400px; }
   input[type=password], input[type=text] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:16px; margin-top:10px; }
   .subtext { color:var(--dim); font-size:13px; margin-top:8px; line-height:1.5; }
+  select, textarea, input[type=number], input[type=date] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:16px; margin-top:10px; font-family:inherit; }
+  textarea { min-height:90px; resize:vertical; line-height:1.5; }
+  .modal.wide { max-width:520px; max-height:88vh; overflow-y:auto; }
+  .ed-sec { border-top:1px solid var(--line); margin-top:18px; padding-top:14px; }
+  .ed-sec > h4 { font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin-bottom:4px; }
+  .ed-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
+  .ed-row > label { flex:0 0 68px; font-size:13px; color:var(--dim); }
+  .ed-row > input, .ed-row > select { margin-top:0; }
+  .ed-row .grow { flex:1; }
+  .ed-x { flex:0 0 auto; background:transparent; border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer; font-weight:600; }
+  .ed-add { background:transparent; border:1px dashed var(--line); color:var(--blue); border-radius:10px; padding:10px; font-size:13px; width:100%; margin-top:10px; cursor:pointer; font-weight:600; }
+  .wo-row { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin-top:8px; cursor:pointer; }
+  .wo-row .nm { font-weight:600; font-size:14px; }
+  .wo-row .pv { font-size:12px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:230px; }
+  .wo-row .pv.empty { color:var(--red); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>DAILY <span>20</span></h1>
+    <h1 id="appTitle">DAILY <span>20</span></h1>
     <div class="level-chip" id="levelChip">...</div>
   </header>
   <div class="xpbar"><div id="xpFill" style="width:0%"></div></div>
@@ -92,7 +107,7 @@
 
   <div class="streak-row">
     <div class="stat-box"><div class="big flame" id="streakNum">0</div><div class="lbl">🔥 streak</div></div>
-    <div class="stat-box"><div class="big" id="dayNum">-</div><div class="lbl">day / 365</div></div>
+    <div class="stat-box"><div class="big" id="dayNum">-</div><div class="lbl" id="dayDenom">day / 365</div></div>
     <div class="stat-box"><div class="big" id="totalDone">0</div><div class="lbl">logged</div></div>
   </div>
 
@@ -118,8 +133,9 @@
     <h3>Your Data</h3>
     <p class="subtext">Logged in as <b id="whoami">—</b>. Every entry is yours — pull it down as JSON whenever you want.</p>
     <div class="btn-grid">
+      <button class="b-clear" onclick="openProgram()">✎ Edit my program</button>
       <button class="b-clear" onclick="exportData()">⬇︎ Download my data</button>
-      <button class="b-clear" onclick="signOut()">Switch profile</button>
+      <button class="b-clear" style="grid-column:1 / -1" onclick="signOut()">Switch profile</button>
     </div>
   </div>
 </div>
@@ -130,6 +146,14 @@
     <p class="subtext">Pick a name and a PIN. A new name starts a fresh 365. The same name and PIN gets you back into your season from any device.</p>
     <input type="text" id="nameInput" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name — letters, numbers, - or _">
     <input type="password" id="pinInput" placeholder="PIN — 6 characters or more">
+    <div id="templatePick">
+      <p class="subtext" style="margin-bottom:0">New here? Pick a starting program — you can rewrite all of it later.</p>
+      <select id="templateSel">
+        <option value="daily-20">Daily 20 — the full periodized season</option>
+        <option value="blank">Start blank — write my own</option>
+      </select>
+      <p class="subtext" id="tplNote"></p>
+    </div>
     <p class="subtext" id="authError" style="color:var(--red)"></p>
     <div class="btn-grid"><button class="b-full" onclick="submitAuth()">Let's go</button></div>
   </div>
@@ -139,10 +163,7 @@
   <div class="modal">
     <h3 id="pastTitle">Log day</h3>
     <p class="subtext" id="pastMeta"></p>
-    <div class="toggles">
-      <div class="tog" id="pTog5" onclick="this.classList.toggle('on')">+5 EXT</div>
-      <div class="tog" id="pTog25" onclick="this.classList.toggle('on')">+25 EXT</div>
-    </div>
+    <div id="pastToggles"></div>
     <div class="btn-grid">
       <button class="b-full" onclick="logPast('full')">Did the 20</button>
       <button class="b-emerg" onclick="logPast('emergency')">Emergency 20</button>
@@ -154,51 +175,63 @@
   </div>
 </div>
 
+<div class="modal-bg hidden" id="programModal">
+  <div class="modal wide">
+    <h3>Program</h3>
+    <p class="subtext">This is your whole training plan. Edit anything; it only affects you.</p>
+    <div id="edBasics"></div>
+    <div class="ed-sec"><h4>Extensions</h4>
+      <p class="subtext" style="margin-top:2px">Optional add-ons you can tick when logging a day.</p>
+      <div id="edExts"></div>
+      <button class="ed-add" onclick="edAddExt()">+ Add extension tier</button>
+    </div>
+    <div class="ed-sec"><h4>Week schedule</h4>
+      <p class="subtext" style="margin-top:2px">Name each weekday. Reuse one name every day for a single routine.</p>
+      <div id="edDayTypes"></div>
+    </div>
+    <div class="ed-sec"><h4>Phases</h4>
+      <p class="subtext" style="margin-top:2px">Blocks that repeat through the season. One phase means no periodization.</p>
+      <div id="edPhases"></div>
+      <button class="ed-add" onclick="edAddPhase()">+ Add phase</button>
+    </div>
+    <div class="ed-sec"><h4>Workouts</h4>
+      <div id="edWorkouts"></div>
+    </div>
+    <p class="subtext" id="edError" style="color:var(--red)"></p>
+    <div class="btn-grid" style="margin-top:16px">
+      <button class="b-full" onclick="saveProgram()">Save program</button>
+      <button class="b-clear" style="grid-column:1 / -1" onclick="closeProgram()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="woModal">
+  <div class="modal wide">
+    <h3 id="woTitle">Workout</h3>
+    <div id="woFields"></div>
+    <div class="btn-grid" style="margin-top:14px">
+      <button class="b-full" onclick="woSave()">Done</button>
+      <button class="b-clear" style="grid-column:1 / -1" onclick="woCancel()">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast hidden" id="toast"></div>
 
 <script>
-// ============ PROGRAM DATA ============
-const START = new Date(2026, 6, 19); // Jul 19, 2026 (local)
-const DAY_TYPES = ["Miles","Linear","Antidote","Engine","Lateral","Roam","Build"]; // getDay(): 0=Sun -> index 6 handled below
-const TYPE_BY_DOW = {0:"Build",1:"Miles",2:"Linear",3:"Antidote",4:"Engine",5:"Lateral",6:"Roam"};
-const TYPE_EMOJI = {Build:"🏗️",Miles:"🏃",Linear:"📏",Antidote:"🧘",Engine:"🚴",Lateral:"↔️",Roam:"🎒"};
+// ============ PROGRAM ============
+// The program is a document, not code: public/programs/*.json seeds it and a
+// per-profile copy lives in KV. Everything below derives from `program`.
+let program = null;
 
-const WORKOUTS = {
-  Eccentric: {
-    tempo: "4-second lowers on everything. Own the way down.",
-    Build:   {main:"Reset + prime (5 min) → 4 rounds continuous: Push-Up 4-sec x8 · KB Goblet Squat 4-sec x8 · TRX Row 4-sec x10 · Dead Bug x5/side → 2-min strong fan bike → breathe.", ext5:"Carry ladder: farmer 40s, suitcase 30s/side, sandbag hug 40s.", ext25:"2nd circuit: 1-arm RDL, half-kneel press, Pallof x4 rounds + 8-min Z2 bike."},
-    Miles:   {main:"2-min walk → 16-min Zone 2 run (conversational, nose breathing) → 2-min walk down.", ext5:"Core: side plank 30s/side, dead bug, bird dog, x2.", ext25:"Make it 40-min Z2 + 4 strides + calf/hip stretch."},
-    Linear:  {main:"Reset (4 min) → 14-min circuit: DB Floor Press 4-sec x8 · 1-Arm RDL 4-sec x6/side · Split Squat 4-sec x6/side · Pallof x8/side → down-shift.", ext5:"Vest push-up block: 3x8 with 4-sec lowers + planks.", ext25:"Pump block (curls/triceps/lat raises) + 8-min Z2 bike."},
-    Antidote:{main:"20-min timed flow: 90/90 breathing → seiza → hip switches → hip flexor → adductor rock → T-spine rotations → world's greatest → dead bug/bird dog → side+front plank → crawl + box breathing.", ext5:"Dead hangs 3x30s + calf stretch.", ext25:"Repeat the flow slower + 10-min walk."},
-    Engine:  {main:"Pick: A) bike 14-min Z2 with 15-sec pickup every 2 min · B) 20-min vest walk 10-15 lb · C) jump rope 10 x 40/20.", ext5:"5 x 20/10 bike sprints.", ext25:"Extend vest walk to 45 min or add 20-min easy spin."},
-    Lateral: {main:"Reset (4 min) → 14-min circuit: DB Lateral Lunge 4-sec x6/side · 1-Arm Row 4-sec x8/side · Sandbag Rotational Lift slow x6/side · Side Plank reach 30s/side → down-shift.", ext5:"5-min easy jump rope.", ext25:"2nd circuit: cossack, chops, TRX row + 8-min Z2."},
-    Roam:    {main:"Pick: A) 20-min vest ruck 10-15 lb · B) 20-min Z2 fan bike · C) 20+ min real play with the kids (counts fully, do 2-min resets after).", ext5:"World's greatest x4/side + dead hangs.", ext25:"Stretch the ruck to 45 min."}
-  },
-  Isometric: {
-    tempo: "3-4 second pauses at the hardest position. Strength where you're weakest.",
-    Build:   {main:"Reset + prime (5 min) → 4 rounds: Push-Up 3-sec pause x6 · Goblet Squat pause x6 · TRX Row hold-at-top x8 · Pallof 5-sec holds x6/side → bike 4 x 15/15 → breathe.", ext5:"Carries with 3-sec dead stops every 5 steps.", ext25:"2nd circuit: paused RDL, press holds, 40-sec side planks + surge bike."},
-    Miles:   {main:"2-min walk → 15-min run: Z2 base + 1-min tempo surges at min 5, 9, 13 → walk down.", ext5:"One more surge cycle.", ext25:"40 min with 5 surges + strides + stretch."},
-    Linear:  {main:"Reset (4 min) → 14-min circuit: Floor Press 3-sec pause x6 · RDL pause-at-knee x6/side · Split Squat pause x5/side · Suitcase Carry 20 steps/side → down-shift.", ext5:"Vest plank-and-press block x2.", ext25:"Pump block with squeeze-holds + tempo bike 30/60."},
-    Antidote:{main:"Active iso flow: deep squat hold 90s total · hip flexor active 45s/side · adductor end-range holds · T-spine holds · SLDL iso 30s/side · dead bug 5-sec + bird dog 5-sec · side plank 40s/side · dead hangs + box breathing.", ext5:"Wall sit 2x45s + calf iso holds.", ext25:"Repeat flow + 10-min walk."},
-    Engine:  {main:"Pick: A) bike 8 x 30-sec hard / 60-sec easy · B) vest walk 15-20 lb, 2-min brisk / 1-min fast alternating · C) rope 8 x 30/30 + 4-min steady.", ext5:"2 more intervals.", ext25:"Add 20-min Z2 + hamstring/calf stretch."},
-    Lateral: {main:"Reset (4 min) → 14-min circuit: Lateral Lunge pause x5/side · 1-Arm Row hold x6/side · Sandbag Rotational Lift pause-at-top x5/side · Side Plank + band row 30s + 4/side → down-shift.", ext5:"SL RDL iso holds 3 x 20s/side.", ext25:"2nd circuit (cossack pause, chop holds, TRX) + rope intervals."},
-    Roam:    {main:"Pick: A) 20-min ruck 15-20 lb with posture pauses · B) Z2 bike with pickups every 3 min · C) 20+ min family play (counts, resets after).", ext5:"World's greatest + dead hangs.", ext25:"45-min ruck or second walk."}
-  },
-  Power: {
-    tempo: "Controlled down, explosive up. Speed beats load. When speed dies, the set is over.",
-    Build:   {main:"Reset + prime (5 min) → 4 rounds: Plyo Push-Up (bench) x6 · KB Swing x12 · Slam Ball Rotational Throw x5/side · Jump Split Squat x4/side stick it → VO2: bike 2 x 45-sec near all-out / 45 easy → breathe.", ext5:"2 more VO2 rounds.", ext25:"2nd circuit: box jump combo, explosive TRX row, chest pass, fast carry + 5-min Z2."},
-    Miles:   {main:"3-min build → 14-min fartlek: 8 x 30-sec quick / 75-sec easy jog → walk down. Run tall, run like a QB.", ext5:"4 x 15-sec strides at 85-90%.", ext25:"Add 15-min Z2 tail + full lower stretch."},
-    Linear:  {main:"Reset (4 min) → 14-min rotation 40/20: Explosive Floor Press x6 · KB Swing x12 · Explosive Step-Up x5/side · Fast Pallof press-outs x8/side → down-shift.", ext5:"MB overhead slams + fast sandbag carry x2.", ext25:"Pump block + 6 x 20/10 bike sprints."},
-    Antidote:{main:"Dynamic flow: breathing → hip switches → hip flexor → T-spine → world's greatest → MOVEMENT SKILLS 4 min (high knee skip, lateral skip, carioca, backpedal, shuffle) → fast dead bugs, bird dog, side plank → dead hangs + box breathing.", ext5:"Pogo hops 3x20 + eyes-closed balance 30s/side.", ext25:"Footwork ladder block + slow stretch repeat."},
-    Engine:  {main:"THE NORWEGIAN NOD. Pick: A) bike 3 x 3-min hard / 2-min easy · B) same on foot · C) 10 x 40-sec fast bodyweight cycle / 20 rest.", ext5:"One more 3-min rep = true 4x4.", ext25:"Full recovery, then 15-min Z2 + stretch."},
-    Lateral: {main:"Reset (4 min) → 14-min circuit: Lateral Bound to Stick x4/side · 1-Arm DB Push Press x5/side · Slam Ball Side Toss x5/side · Fast Suitcase Carry 20 steps/side → down-shift.", ext5:"SL KB swings + explosive TRX rows x2.", ext25:"2nd circuit + Tabata bike 20/10 x8."},
-    Roam:    {main:"Pick: A) ruck 20-25 lb + 4 brisk surges (never run in the vest) · B) genuinely easy Z2 spin · C) 20+ min sport or play (counts, resets after).", ext5:"World's greatest + dead hangs.", ext25:"45-min ruck. Easy volume, Sunday is coming."}
-  },
-  Recovery: {
-    tempo: "Recovery week. Easy 20s only. The streak lives, the intensity naps.",
-    any: {main:"Pick any: Antidote flow · 20-min Z2 walk/ruck (light) · easy spin · easy play with the kids. Emergency 20 cap doesn't apply this week.", ext5:"Extra stretch or dead hangs.", ext25:"Longer easy walk. That's it. Recover."}
-  }
-};
+const TYPE_EMOJI = {Build:"\ud83c\udfd7\ufe0f",Miles:"\ud83c\udfc3",Linear:"\ud83d\udccf",Antidote:"\ud83e\uddd8",Engine:"\ud83d\udeb4",Lateral:"\u2194\ufe0f",Roam:"\ud83c\udf92"};
+const emojiFor = t => TYPE_EMOJI[t] || "\ud83d\udcaa";
+
+const parseDate = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const START = () => parseDate(program.startDate);
+const SEASON = () => program.seasonDays;
+const cycleWeeks = () => program.cycle.blocks.reduce((a,b)=>a+b.weeks, 0);
+const extList = () => program.extensions || [];
 
 // ============ GAME DATA ============
 const LEVELS = [
@@ -216,7 +249,9 @@ const LEVELS = [
   {xp:2900, name:"MVP"},
   {xp:3450, name:"Hall of Fame"}
 ];
-const XP = {full:10, emergency:4, sport:8, sick:0, ext5:3, ext25:7, weekStreakBonus:10, badge:25};
+const XP = {full:10, emergency:4, sport:8, sick:0, weekStreakBonus:10, badge:25};
+// Extension XP is per-program, not global.
+const extXp = id => (extList().find(e => e.id === id) || {}).xp || 0;
 
 const BADGES = [
   {id:"first_snap", ico:"🏈", nm:"First Snap", ds:"Log Day 1"},
@@ -226,15 +261,15 @@ const BADGES = [
   {id:"century_club", ico:"💯", nm:"Century Club", ds:"100 days logged"},
   {id:"midseason", ico:"⛳", nm:"Midseason Form", ds:"183 days logged"},
   {id:"playoff_run", ico:"❄️", nm:"Playoff Run", ds:"300 days logged"},
-  {id:"hof_season", ico:"🏆", nm:"The Season", ds:"All 365 logged"},
+  {id:"hof_season", ico:"🏆", nm:"The Season", ds:"Every day logged"},
   {id:"comeback_kid", ico:"😤", nm:"Comeback Kid", ds:"Log the day after a miss"},
   {id:"midnight", ico:"🌙", nm:"Midnight Special", ds:"Log between 11pm-12am"},
   {id:"dawn_patrol", ico:"🌅", nm:"Dawn Patrol", ds:"Log before 6:30am"},
   {id:"overtime", ico:"⏱️", nm:"Overtime Junkie", ds:"25 extensions"},
-  {id:"perfect_phase", ico:"💎", nm:"Perfect Phase", ds:"A full 28-day phase, zero misses"},
+  {id:"perfect_phase", ico:"💎", nm:"Perfect Phase", ds:"A full phase block, zero misses"},
   {id:"iron_month", ico:"🛡️", nm:"Iron Month", ds:"A calendar month, zero misses"},
   {id:"road_warrior", ico:"✈️", nm:"Road Warrior", ds:"10 sport swaps"},
-  {id:"break_glass", ico:"🧯", nm:"Break Glass", ds:"First Emergency 20 used"}
+  {id:"break_glass", ico:"🧯", nm:"Break Glass", ds:"First emergency used"}
 ];
 
 // ============ STATE ============
@@ -242,33 +277,74 @@ let entries = {};
 let pastDate = null;
 let prevLevel = null, prevBadges = null;
 
+// Entries logged before programs existed used fixed ext5/ext25 booleans;
+// everything since uses an open-ended {id: true} map.
+function entryExts(e){
+  if (!e) return {};
+  const out = {};
+  if (e.exts && typeof e.exts === "object") for (const [k,v] of Object.entries(e.exts)) if (v) out[k] = true;
+  if (e.ext5 === true) out.ext5 = true;
+  if (e.ext25 === true) out.ext25 = true;
+  return out;
+}
+
 const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
-const dayNumOf = d => Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - START)/86400000) + 1;
-const dateOfDay = n => addDays(START, n-1);
+const dayNumOf = d => Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - START())/86400000) + 1;
+const dateOfDay = n => addDays(START(), n-1);
+
+// Which block of the repeating cycle a given within-cycle week falls in.
+// A one-block cycle collapses to "always this phase", which is how a simple
+// program (single routine, no periodization) works without special-casing.
+function blockForCycleWeek(cw){
+  let acc = 0;
+  for (const b of program.cycle.blocks){
+    acc += b.weeks;
+    if (cw <= acc) return b;
+  }
+  return program.cycle.blocks[program.cycle.blocks.length-1];
+}
 
 function phaseOf(dayNum){
-  const w = Math.min(Math.floor((dayNum-1)/7)+1, 52);
-  const cycle = Math.floor((w-1)/13)+1;
-  const cw = ((w-1)%13)+1;
-  let phase = "Recovery";
-  if (cw<=4) phase="Eccentric"; else if (cw<=8) phase="Isometric"; else if (cw<=12) phase="Power";
-  const cruise = (cw===4||cw===8||cw===12);
-  return {week:w, cycle, cw, phase, cruise};
+  const totalWeeks = Math.ceil(SEASON()/7);
+  const w = Math.min(Math.floor((dayNum-1)/7)+1, totalWeeks);
+  const cw = ((w-1) % cycleWeeks()) + 1;
+  const cycle = Math.floor((w-1)/cycleWeeks())+1;
+  const cruise = (program.cycle.cruiseWeeks || []).includes(cw);
+  return {week:w, cycle, cw, phase: blockForCycleWeek(cw).phase, cruise};
 }
 
 function workoutFor(dayNum, date){
   const p = phaseOf(dayNum);
-  const type = TYPE_BY_DOW[date.getDay()];
-  if (p.phase === "Recovery") return {p, type, wo: WORKOUTS.Recovery.any, tempo: WORKOUTS.Recovery.tempo};
-  return {p, type, wo: WORKOUTS[p.phase][type], tempo: WORKOUTS[p.phase].tempo};
+  const type = program.dayTypes[String(date.getDay())];
+  const ph = program.phases[p.phase] || {workouts:{}};
+  const wo = ph.workouts[type] || ph.workouts["*"] || {main:""};
+  return {p, type, wo, tempo: ph.tempo || ""};
+}
+
+// Day ranges of each phase block across the season, for the Perfect Phase badge.
+function phaseBlockRanges(){
+  const ranges = [];
+  const totalWeeks = Math.ceil(SEASON()/7);
+  let w = 1;
+  while (w <= totalWeeks){
+    const cw = ((w-1) % cycleWeeks()) + 1;
+    const b = blockForCycleWeek(cw);
+    let acc = 0, blockStartCw = 1;
+    for (const x of program.cycle.blocks){ if (x === b){ blockStartCw = acc+1; break; } acc += x.weeks; }
+    const startW = w - (cw - blockStartCw);
+    const endW = startW + b.weeks - 1;
+    ranges.push({startDay:(startW-1)*7+1, endDay: Math.min(endW*7, SEASON())});
+    w = endW + 1;
+  }
+  return ranges;
 }
 
 // ============ SCORING ============
 function computeGame(){
   const today = new Date(); const todayNum = dayNumOf(today);
   let xp = 0, logged = 0, extCount = 0, sportCount = 0, emergCount = 0;
-  const lastDay = Math.min(todayNum, 365);
+  const lastDay = Math.min(todayNum, SEASON());
   const status = {}; // dayNum -> entry or null(miss) for past days
   for (let n=1; n<=lastDay; n++){
     const e = entries[fmt(dateOfDay(n))];
@@ -276,15 +352,14 @@ function computeGame(){
     if (e){
       logged++;
       xp += XP[e.status] || 0;
-      if (e.ext5){ xp += XP.ext5; extCount++; }
-      if (e.ext25){ xp += XP.ext25; extCount++; }
+      for (const id of Object.keys(entryExts(e))){ xp += extXp(id); extCount++; }
       if (e.status==="sport") sportCount++;
       if (e.status==="emergency") emergCount++;
     }
   }
   // streak: consecutive logged days ending today (or yesterday if today unlogged)
   let streak = 0, n = todayNum;
-  if (n>=1 && n<=365 && !status[n]) n--;
+  if (n>=1 && n<=SEASON() && !status[n]) n--;
   while (n>=1 && status[n]){ streak++; n--; }
   xp += Math.floor(streak/7) * XP.weekStreakBonus;
 
@@ -298,7 +373,7 @@ function computeGame(){
   if (logged>=100) has("century_club");
   if (logged>=183) has("midseason");
   if (logged>=300) has("playoff_run");
-  if (logged>=365) has("hof_season");
+  if (logged>=SEASON()) has("hof_season");
   if (extCount>=25) has("overtime");
   if (sportCount>=10) has("road_warrior");
   if (emergCount>=1) has("break_glass");
@@ -310,18 +385,16 @@ function computeGame(){
       if (t.getHours()<6 || (t.getHours()===6 && t.getMinutes()<30)) has("dawn_patrol");
     }
   }
-  // perfect phase: any 28-day block (phase boundaries) fully logged
-  for (let c=0;c<4;c++) for (let ph=0;ph<3;ph++){
-    const startD = c*91 + ph*28 + 1, endD = startD + 27;
-    if (endD <= lastDay){
-      let ok = true;
-      for (let k=startD;k<=endD;k++) if (!status[k]){ ok=false; break; }
-      if (ok){ has("perfect_phase"); break; }
-    }
+  // perfect phase: any single phase block of the cycle fully logged
+  for (const r of phaseBlockRanges()){
+    if (r.endDay > lastDay) break;
+    let ok = true;
+    for (let k=r.startDay;k<=r.endDay;k++) if (!status[k]){ ok=false; break; }
+    if (ok){ has("perfect_phase"); break; }
   }
   // iron month: any full calendar month within the year fully logged
   const months = {};
-  for (let k=1;k<=365;k++){ const d=dateOfDay(k); const mk=`${d.getFullYear()}-${d.getMonth()}`; (months[mk]=months[mk]||[]).push(k); }
+  for (let k=1;k<=SEASON();k++){ const d=dateOfDay(k); const mk=`${d.getFullYear()}-${d.getMonth()}`; (months[mk]=months[mk]||[]).push(k); }
   for (const mk in months){
     const days = months[mk];
     if (days[days.length-1] <= lastDay && days.length>=28){
@@ -350,7 +423,8 @@ function render(celebrate){
 
   const today = new Date();
   const tn = dayNumOf(today);
-  document.getElementById("dayNum").textContent = (tn>=1 && tn<=365) ? tn : (tn<1 ? `T-${1-tn}` : "DONE");
+  document.getElementById("dayNum").textContent = (tn>=1 && tn<=SEASON()) ? tn : (tn<1 ? `T-${1-tn}` : "DONE");
+  document.getElementById("dayDenom").textContent = `day / ${SEASON()}`;
   renderToday(today, tn, g);
   renderHeatmap(g);
   renderBadges(g);
@@ -364,45 +438,60 @@ function render(celebrate){
   prevLevel = g.level; prevBadges = g.won;
 }
 
+const mins = () => program.baseMinutes;
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function extToggleHtml(prefix, active){
+  if (!extList().length) return "";
+  return `<div class="toggles">` + extList().map(x =>
+    `<div class="tog${active && active[x.id] ? " on" : ""}" data-ext="${esc(x.id)}" id="${prefix}${esc(x.id)}"
+      onclick="this.classList.toggle('on')">${esc(x.label)} EXT</div>`).join("") + `</div>`;
+}
+const readExtToggles = prefix => Object.fromEntries(extList()
+  .map(x => [x.id, !!document.getElementById(prefix+x.id)?.classList.contains("on")])
+  .filter(([,on]) => on));
+
 function renderToday(today, tn, g){
   const card = document.getElementById("todayCard");
   if (tn < 1){
-    card.innerHTML = `<h2>Season starts July 19, 2026</h2><p class="daymeta">${1-tn} day(s) to Day 1. Rest up.</p>`;
+    const d = START().toLocaleDateString("en-US",{month:"long", day:"numeric", year:"numeric"});
+    card.innerHTML = `<h2>Season starts ${d}</h2><p class="daymeta">${1-tn} day(s) to Day 1. Rest up.</p>`;
     return;
   }
-  if (tn > 365){
-    card.innerHTML = `<div class="done-banner"><div class="big">🏆</div><h2>Season complete.</h2><p>365 days. Start the next season whenever you're ready.</p></div>`;
+  if (tn > SEASON()){
+    card.innerHTML = `<div class="done-banner"><div class="big">🏆</div><h2>Season complete.</h2><p>${SEASON()} days. Start the next season whenever you're ready.</p></div>`;
     return;
   }
   const {p, type, wo, tempo} = workoutFor(tn, today);
   const e = entries[fmt(today)];
   const dateStr = today.toLocaleDateString("en-US",{weekday:"long", month:"long", day:"numeric"});
+  const multiPhase = program.cycle.blocks.length > 1;
+  const extLines = extList()
+    .filter(x => wo[x.id])
+    .map(x => `<b>${esc(x.label)}:</b> ${esc(wo[x.id])}`).join("<br>");
   let html = `
-    <div class="today-head"><h2>${TYPE_EMOJI[type]} ${type === "Build" ? "Sunday Build" : type}</h2>
-    <span class="phase-tag">${p.phase}${p.cruise ? " · CRUISE" : ""} · C${p.cycle}</span></div>
+    <div class="today-head"><h2>${emojiFor(type)} ${esc(type)}</h2>
+    ${multiPhase ? `<span class="phase-tag">${esc(p.phase)}${p.cruise ? " · CRUISE" : ""} · C${p.cycle}</span>` : ""}</div>
     <div class="daymeta">Day ${tn} · ${dateStr} · Week ${p.week}</div>
-    <details ${e ? "" : "open"}><summary>Today's 20</summary>
+    <details ${e ? "" : "open"}><summary>Today's ${mins()}</summary>
       <div class="wo-block">
-        <b>${tempo}</b><br>${wo.main}
-        <div class="ext"><b>+5:</b> ${wo.ext5}<br><b>+25:</b> ${wo.ext25}</div>
+        ${tempo ? `<b>${esc(tempo)}</b><br>` : ""}${esc(wo.main) || "<i>Nothing written for this day yet. Tap Program to fill it in.</i>"}
+        ${extLines ? `<div class="ext">${extLines}</div>` : ""}
         ${p.cruise ? '<div class="ext"><b>Cruise week:</b> RPE cap 6, skip extensions.</div>' : ""}
       </div>
     </details>`;
   if (e){
-    const labels = {full:"Full workout", emergency:"Emergency 20", sport:"Sport swap", sick:"Sick day"};
-    const exts = [e.ext5?"+5":null, e.ext25?"+25":null].filter(Boolean).join(" ");
+    const labels = {full:"Full workout", emergency:`Emergency ${mins()}`, sport:"Sport swap", sick:"Sick day"};
+    const on = entryExts(e);
+    const exts = extList().filter(x => on[x.id]).map(x => x.label).join(" ");
     html += `<div class="done-banner"><div class="big">${e.status==="sick"?"🤒":"✅"}</div>
-      <p><b>${labels[e.status]}${exts?" "+exts:""}</b> logged. Streak secured. See you tomorrow.</p></div>
+      <p><b>${labels[e.status]}${exts?" "+esc(exts):""}</b> logged. Streak secured. See you tomorrow.</p></div>
       <div class="btn-grid"><button class="b-clear" onclick="clearDay('${fmt(today)}')">Undo today</button></div>`;
   } else {
-    html += `
-      <div class="toggles">
-        <div class="tog" id="tog5" onclick="this.classList.toggle('on')">+5 EXT</div>
-        <div class="tog" id="tog25" onclick="this.classList.toggle('on')">+25 EXT</div>
-      </div>
+    html += extToggleHtml("tog") + `
       <div class="btn-grid">
-        <button class="b-full" onclick="logToday('full')">✅ DID THE 20</button>
-        <button class="b-emerg" onclick="logToday('emergency')">🧯 Emergency 20</button>
+        <button class="b-full" onclick="logToday('full')">✅ DID THE ${mins()}</button>
+        <button class="b-emerg" onclick="logToday('emergency')">🧯 Emergency ${mins()}</button>
         <button class="b-sport" onclick="logToday('sport')">🏓 Sport swap</button>
         <button class="b-sick" style="grid-column:1 / -1" onclick="logToday('sick')">🤒 Sick day</button>
       </div>`;
@@ -413,14 +502,14 @@ function renderToday(today, tn, g){
 function renderHeatmap(g){
   const hm = document.getElementById("heatmap");
   hm.innerHTML = "";
-  for (let n=1;n<=365;n++){
+  for (let n=1;n<=SEASON();n++){
     const d = dateOfDay(n);
     const cell = document.createElement("div");
     cell.className = "cell";
     const e = entries[fmt(d)];
     if (n <= g.lastDay){
       if (e){
-        if (e.status==="full" && (e.ext5||e.ext25)) cell.classList.add("ext");
+        if (e.status==="full" && Object.keys(entryExts(e)).length) cell.classList.add("ext");
         else cell.classList.add(e.status==="full"?"full":e.status);
       } else if (n < g.todayNum) cell.classList.add("miss");
       cell.classList.add("past");
@@ -453,9 +542,8 @@ async function api(method, url, body){
 }
 
 async function logToday(status){
-  const ext5 = document.getElementById("tog5")?.classList.contains("on");
-  const ext25 = document.getElementById("tog25")?.classList.contains("on");
-  const res = await api("POST","/api/log",{date:fmt(new Date()), status, ext5, ext25, loggedAt:new Date().toISOString()});
+  const exts = readExtToggles("tog");
+  const res = await api("POST","/api/log",{date:fmt(new Date()), status, exts, loggedAt:new Date().toISOString()});
   entries = res.entries;
   if (status!=="sick") fireConfetti(status==="full");
   render(true);
@@ -470,21 +558,186 @@ function openPast(d, n){
   pastDate = fmt(d);
   document.getElementById("pastTitle").textContent = `Day ${n} · ${d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}`;
   const e = entries[pastDate];
-  document.getElementById("pastMeta").textContent = e ? `Currently logged: ${e.status}${e.ext5?" +5":""}${e.ext25?" +25":""}` : "Not logged yet.";
-  document.getElementById("pTog5").classList.toggle("on", !!(e&&e.ext5));
-  document.getElementById("pTog25").classList.toggle("on", !!(e&&e.ext25));
+  const on = entryExts(e);
+  const lbl = extList().filter(x=>on[x.id]).map(x=>" "+x.label).join("");
+  document.getElementById("pastMeta").textContent = e ? `Currently logged: ${e.status}${lbl}` : "Not logged yet.";
+  document.getElementById("pastToggles").innerHTML = extToggleHtml("pTog", on);
   document.getElementById("pastModal").classList.remove("hidden");
 }
 function closePast(){ document.getElementById("pastModal").classList.add("hidden"); }
 async function logPast(status){
-  const ext5 = document.getElementById("pTog5").classList.contains("on");
-  const ext25 = document.getElementById("pTog25").classList.contains("on");
-  const res = await api("POST","/api/log",{date:pastDate, status, ext5, ext25, loggedAt:new Date().toISOString()});
+  const exts = readExtToggles("pTog");
+  const res = await api("POST","/api/log",{date:pastDate, status, exts, loggedAt:new Date().toISOString()});
   entries = res.entries; closePast(); render(true);
 }
 async function clearPast(){
   const res = await api("DELETE",`/api/log/${pastDate}`);
   entries = res.entries; closePast(); render(false);
+}
+
+// ============ PROGRAM EDITOR ============
+// Edits a deep copy; nothing reaches KV until Save.
+let draft = null, woEditing = null;
+const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const uniqueDayTypes = d => [...new Set([0,1,2,3,4,5,6].map(i => d.dayTypes[String(i)]))];
+const usesSingleWorkout = ph => !!ph.workouts["*"];
+
+function openProgram(){
+  draft = JSON.parse(JSON.stringify(program));
+  document.getElementById("edError").textContent = "";
+  renderEditor();
+  document.getElementById("programModal").classList.remove("hidden");
+}
+function closeProgram(){ document.getElementById("programModal").classList.add("hidden"); draft = null; }
+
+function renderEditor(){
+  document.getElementById("edBasics").innerHTML = `
+    <div class="ed-row"><label>Name</label><input class="grow" type="text" value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
+    <div class="ed-row"><label>Minutes</label><input class="grow" type="number" min="1" max="600" value="${draft.baseMinutes}" oninput="draft.baseMinutes=Number(this.value)"></div>
+    <div class="ed-row"><label>Starts</label><input class="grow" type="date" value="${esc(draft.startDate)}" oninput="draft.startDate=this.value"></div>
+    <div class="ed-row"><label>Length</label><input class="grow" type="number" min="1" max="3650" value="${draft.seasonDays}" oninput="draft.seasonDays=Number(this.value)"><span class="subtext" style="margin:0">days</span></div>`;
+
+  document.getElementById("edExts").innerHTML = draft.extensions.map((x,i) => `
+    <div class="ed-row">
+      <input style="flex:1" type="text" value="${esc(x.label)}" oninput="draft.extensions[${i}].label=this.value" placeholder="label">
+      <input style="width:88px" type="number" min="0" max="100" value="${x.xp}" oninput="draft.extensions[${i}].xp=Number(this.value)" title="XP">
+      <button class="ed-x" onclick="edDelExt(${i})">Remove</button>
+    </div>`).join("") || `<p class="subtext">No extensions. Logging is a single tap.</p>`;
+
+  document.getElementById("edDayTypes").innerHTML = [0,1,2,3,4,5,6].map(i => `
+    <div class="ed-row"><label>${DOW[i].slice(0,3)}</label>
+      <input class="grow" type="text" value="${esc(draft.dayTypes[String(i)])}" oninput="edSetDayType(${i}, this.value)"></div>`).join("");
+
+  document.getElementById("edPhases").innerHTML = draft.cycle.blocks.map((b,i) => `
+    <div class="ed-row">
+      <input style="flex:1" type="text" value="${esc(b.phase)}" oninput="edRenamePhase(${i}, this.value)">
+      <input style="width:72px" type="number" min="1" max="52" value="${b.weeks}" oninput="draft.cycle.blocks[${i}].weeks=Number(this.value)" title="weeks">
+      <span class="subtext" style="margin:0">wk</span>
+      ${draft.cycle.blocks.length>1 ? `<button class="ed-x" onclick="edDelPhase(${i})">Remove</button>` : ""}
+    </div>`).join("");
+
+  document.getElementById("edWorkouts").innerHTML = draft.cycle.blocks.map(b => {
+    const ph = draft.phases[b.phase];
+    if (!ph) return "";
+    const single = usesSingleWorkout(ph);
+    const rows = single
+      ? [["*","Every day"]]
+      : uniqueDayTypes(draft).map(t => [t, t]);
+    return `
+      <div style="margin-top:14px">
+        <div class="ed-row" style="justify-content:space-between">
+          <b style="font-size:14px">${esc(b.phase)}</b>
+          <button class="ed-x" onclick="edToggleSingle('${esc(b.phase)}')">${single ? "Use per-day workouts" : "Use one for all days"}</button>
+        </div>
+        <input type="text" placeholder="tempo / theme for this phase (optional)" value="${esc(ph.tempo||"")}" oninput="draft.phases['${esc(b.phase)}'].tempo=this.value">
+        ${rows.map(([key,label]) => {
+          const w = ph.workouts[key] || {main:""};
+          const pv = (w.main||"").slice(0,60);
+          return `<div class="wo-row" onclick="woOpen('${esc(b.phase)}','${esc(key)}','${esc(label)}')">
+            <span class="nm">${esc(label)}</span>
+            <span class="pv ${pv?"":"empty"}">${pv ? esc(pv)+"…" : "empty — tap to write"}</span></div>`;
+        }).join("")}
+      </div>`;
+  }).join("");
+}
+
+function edSetDayType(i, name){
+  draft.dayTypes[String(i)] = name;
+  renderEditor();
+}
+function edRenamePhase(i, name){
+  const old = draft.cycle.blocks[i].phase;
+  if (name === old) return;
+  draft.phases[name] = draft.phases[old];
+  if (old !== name) delete draft.phases[old];
+  draft.cycle.blocks[i].phase = name;
+  renderEditor();
+}
+function edAddPhase(){
+  let n = "Phase " + (draft.cycle.blocks.length + 1);
+  draft.phases[n] = {tempo:"", workouts:{"*":{main:""}}};
+  draft.cycle.blocks.push({phase:n, weeks:4});
+  renderEditor();
+}
+function edDelPhase(i){
+  const name = draft.cycle.blocks[i].phase;
+  draft.cycle.blocks.splice(i,1);
+  if (!draft.cycle.blocks.some(b => b.phase === name)) delete draft.phases[name];
+  renderEditor();
+}
+function edAddExt(){
+  let i = 1; while (draft.extensions.some(e => e.id === "ext"+i)) i++;
+  draft.extensions.push({id:"ext"+i, label:"+5", xp:3});
+  renderEditor();
+}
+function edDelExt(i){ draft.extensions.splice(i,1); renderEditor(); }
+
+function edToggleSingle(phase){
+  const ph = draft.phases[phase];
+  if (usesSingleWorkout(ph)){
+    const base = ph.workouts["*"];
+    ph.workouts = {};
+    for (const t of uniqueDayTypes(draft)) ph.workouts[t] = JSON.parse(JSON.stringify(base));
+  } else {
+    const first = ph.workouts[uniqueDayTypes(draft)[0]] || {main:""};
+    ph.workouts = {"*": JSON.parse(JSON.stringify(first))};
+  }
+  renderEditor();
+}
+
+function woOpen(phase, key, label){
+  woEditing = {phase, key};
+  const w = draft.phases[phase].workouts[key] || {main:""};
+  document.getElementById("woTitle").textContent = `${phase} · ${label}`;
+  document.getElementById("woFields").innerHTML = `
+    <p class="subtext">The workout itself.</p>
+    <textarea id="woMain">${esc(w.main||"")}</textarea>` +
+    draft.extensions.map(x => `
+      <p class="subtext">${esc(x.label)} extension (optional)</p>
+      <textarea id="woExt_${esc(x.id)}">${esc(w[x.id]||"")}</textarea>`).join("");
+  document.getElementById("woModal").classList.remove("hidden");
+}
+function woCancel(){ document.getElementById("woModal").classList.add("hidden"); woEditing = null; }
+function woSave(){
+  const {phase, key} = woEditing;
+  const w = {main: document.getElementById("woMain").value};
+  for (const x of draft.extensions){
+    const v = document.getElementById("woExt_"+x.id).value.trim();
+    if (v) w[x.id] = v;
+  }
+  draft.phases[phase].workouts[key] = w;
+  woCancel();
+  renderEditor();
+}
+
+async function saveProgram(){
+  // Prune workouts for day types that no longer exist, so validation passes.
+  for (const name of Object.keys(draft.phases)){
+    const ph = draft.phases[name];
+    if (usesSingleWorkout(ph)) continue;
+    const live = new Set(uniqueDayTypes(draft));
+    for (const k of Object.keys(ph.workouts)) if (!live.has(k)) delete ph.workouts[k];
+    for (const t of live) if (!ph.workouts[t]) ph.workouts[t] = {main:""};
+  }
+  const err = document.getElementById("edError");
+  err.textContent = "";
+  try {
+    const res = await api("PUT","/api/program", draft);
+    if (res.error){ err.textContent = res.error; return; }
+    program = res.program;
+    closeProgram();
+    applyProgramChrome();
+    render(false);
+    toast("Program saved ✅");
+  } catch(e){ if (e.message !== "auth") err.textContent = "Couldn't save. Check your connection."; }
+}
+
+function applyProgramChrome(){
+  const t = document.getElementById("appTitle");
+  const words = String(program.name || "").trim().split(/\s+/);
+  const last = words.length > 1 ? words.pop() : "";
+  t.innerHTML = `${esc(words.join(" ").toUpperCase())} <span>${esc(last)}</span>`;
+  document.title = program.name || "Tracker";
 }
 
 // ============ PROFILE ============
@@ -500,7 +753,16 @@ async function submitAuth(){
   if (!/^[a-z0-9_-]{2,24}$/.test(profile)) return showSignIn("Name: 2-24 characters, letters/numbers/-/_ only.");
   if (pin.length < 6) return showSignIn("PIN needs at least 6 characters.");
 
-  const r = await fetch("/api/auth", {method:"POST", headers:{"Content-Type":"application/json","X-Profile":profile,"X-Pin":pin}});
+  // A claim carries the chosen starting program; a returning sign-in ignores it.
+  let tpl = null;
+  try { tpl = await loadTemplate(document.getElementById("templateSel").value); }
+  catch(e){ return showSignIn("Couldn't load the starting program. Check your connection."); }
+
+  const r = await fetch("/api/auth", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","X-Profile":profile,"X-Pin":pin},
+    body: JSON.stringify({program: tpl})
+  });
   const j = await r.json().catch(()=>({}));
   if (!j.ok) return showSignIn(j.error || "Couldn't sign in. Try again.");
 
@@ -511,6 +773,15 @@ async function submitAuth(){
   await loadState();
 }
 
+// Templates are static JSON under public/programs/. A blank one starts today.
+async function loadTemplate(id){
+  const r = await fetch(`/programs/${id}.json`);
+  if (!r.ok) throw new Error("template");
+  const t = await r.json();
+  if (!t.startDate) t.startDate = fmt(new Date());
+  return t;
+}
+
 function signOut(){
   localStorage.removeItem("d20profile");
   localStorage.removeItem("d20pin");
@@ -518,7 +789,7 @@ function signOut(){
 }
 
 function exportData(){
-  const payload = {profile:getProfile(), exportedAt:new Date().toISOString(), entries};
+  const payload = {profile:getProfile(), exportedAt:new Date().toISOString(), program, entries};
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"}));
   const a = document.createElement("a");
   a.href = url; a.download = `daily20-${getProfile()}-${fmt(new Date())}.json`;
@@ -546,7 +817,10 @@ async function loadState(){
   try {
     const j = await api("GET","/api/state");
     entries = j.entries || {};
+    // Profiles claimed before programs existed have none stored; fall back.
+    program = j.program || await loadTemplate("daily-20");
     document.getElementById("whoami").textContent = getProfile();
+    applyProgramChrome();
     render(false);
   } catch(e){
     if (e.message === "auth") return; // sign-in modal is already up

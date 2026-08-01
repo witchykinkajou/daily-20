@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "id": "daily-20",
+  "name": "Daily 20",
+  "baseMinutes": 20,
+  "startDate": "2026-07-19",
+  "seasonDays": 365,
+  "extensions": [
+    {
+      "id": "ext5",
+      "label": "+5",
+      "xp": 3
+    },
+    {
+      "id": "ext25",
+      "label": "+25",
+      "xp": 7
+    }
+  ],
+  "dayTypes": {
+    "0": "Build",
+    "1": "Miles",
+    "2": "Linear",
+    "3": "Antidote",
+    "4": "Engine",
+    "5": "Lateral",
+    "6": "Roam"
+  },
+  "cycle": {
+    "blocks": [
+      {
+        "phase": "Eccentric",
+        "weeks": 4
+      },
+      {
+        "phase": "Isometric",
+        "weeks": 4
+      },
+      {
+        "phase": "Power",
+        "weeks": 4
+      },
+      {
+        "phase": "Recovery",
+        "weeks": 1
+      }
+    ],
+    "cruiseWeeks": [
+      4,
+      8,
+      12
+    ]
+  },
+  "phases": {
+    "Eccentric": {
+      "tempo": "4-second lowers on everything. Own the way down.",
+      "workouts": {
+        "Build": {
+          "main": "Reset + prime (5 min) → 4 rounds continuous: Push-Up 4-sec x8 · KB Goblet Squat 4-sec x8 · TRX Row 4-sec x10 · Dead Bug x5/side → 2-min strong fan bike → breathe.",
+          "ext5": "Carry ladder: farmer 40s, suitcase 30s/side, sandbag hug 40s.",
+          "ext25": "2nd circuit: 1-arm RDL, half-kneel press, Pallof x4 rounds + 8-min Z2 bike."
+        },
+        "Miles": {
+          "main": "2-min walk → 16-min Zone 2 run (conversational, nose breathing) → 2-min walk down.",
+          "ext5": "Core: side plank 30s/side, dead bug, bird dog, x2.",
+          "ext25": "Make it 40-min Z2 + 4 strides + calf/hip stretch."
+        },
+        "Linear": {
+          "main": "Reset (4 min) → 14-min circuit: DB Floor Press 4-sec x8 · 1-Arm RDL 4-sec x6/side · Split Squat 4-sec x6/side · Pallof x8/side → down-shift.",
+          "ext5": "Vest push-up block: 3x8 with 4-sec lowers + planks.",
+          "ext25": "Pump block (curls/triceps/lat raises) + 8-min Z2 bike."
+        },
+        "Antidote": {
+          "main": "20-min timed flow: 90/90 breathing → seiza → hip switches → hip flexor → adductor rock → T-spine rotations → world's greatest → dead bug/bird dog → side+front plank → crawl + box breathing.",
+          "ext5": "Dead hangs 3x30s + calf stretch.",
+          "ext25": "Repeat the flow slower + 10-min walk."
+        },
+        "Engine": {
+          "main": "Pick: A) bike 14-min Z2 with 15-sec pickup every 2 min · B) 20-min vest walk 10-15 lb · C) jump rope 10 x 40/20.",
+          "ext5": "5 x 20/10 bike sprints.",
+          "ext25": "Extend vest walk to 45 min or add 20-min easy spin."
+        },
+        "Lateral": {
+          "main": "Reset (4 min) → 14-min circuit: DB Lateral Lunge 4-sec x6/side · 1-Arm Row 4-sec x8/side · Sandbag Rotational Lift slow x6/side · Side Plank reach 30s/side → down-shift.",
+          "ext5": "5-min easy jump rope.",
+          "ext25": "2nd circuit: cossack, chops, TRX row + 8-min Z2."
+        },
+        "Roam": {
+          "main": "Pick: A) 20-min vest ruck 10-15 lb · B) 20-min Z2 fan bike · C) 20+ min real play with the kids (counts fully, do 2-min resets after).",
+          "ext5": "World's greatest x4/side + dead hangs.",
+          "ext25": "Stretch the ruck to 45 min."
+        }
+      }
+    },
+    "Isometric": {
+      "tempo": "3-4 second pauses at the hardest position. Strength where you're weakest.",
+      "workouts": {
+        "Build": {
+          "main": "Reset + prime (5 min) → 4 rounds: Push-Up 3-sec pause x6 · Goblet Squat pause x6 · TRX Row hold-at-top x8 · Pallof 5-sec holds x6/side → bike 4 x 15/15 → breathe.",
+          "ext5": "Carries with 3-sec dead stops every 5 steps.",
+          "ext25": "2nd circuit: paused RDL, press holds, 40-sec side planks + surge bike."
+        },
+        "Miles": {
+          "main": "2-min walk → 15-min run: Z2 base + 1-min tempo surges at min 5, 9, 13 → walk down.",
+          "ext5": "One more surge cycle.",
+          "ext25": "40 min with 5 surges + strides + stretch."
+        },
+        "Linear": {
+          "main": "Reset (4 min) → 14-min circuit: Floor Press 3-sec pause x6 · RDL pause-at-knee x6/side · Split Squat pause x5/side · Suitcase Carry 20 steps/side → down-shift.",
+          "ext5": "Vest plank-and-press block x2.",
+          "ext25": "Pump block with squeeze-holds + tempo bike 30/60."
+        },
+        "Antidote": {
+          "main": "Active iso flow: deep squat hold 90s total · hip flexor active 45s/side · adductor end-range holds · T-spine holds · SLDL iso 30s/side · dead bug 5-sec + bird dog 5-sec · side plank 40s/side · dead hangs + box breathing.",
+          "ext5": "Wall sit 2x45s + calf iso holds.",
+          "ext25": "Repeat flow + 10-min walk."
+        },
+        "Engine": {
+          "main": "Pick: A) bike 8 x 30-sec hard / 60-sec easy · B) vest walk 15-20 lb, 2-min brisk / 1-min fast alternating · C) rope 8 x 30/30 + 4-min steady.",
+          "ext5": "2 more intervals.",
+          "ext25": "Add 20-min Z2 + hamstring/calf stretch."
+        },
+        "Lateral": {
+          "main": "Reset (4 min) → 14-min circuit: Lateral Lunge pause x5/side · 1-Arm Row hold x6/side · Sandbag Rotational Lift pause-at-top x5/side · Side Plank + band row 30s + 4/side → down-shift.",
+          "ext5": "SL RDL iso holds 3 x 20s/side.",
+          "ext25": "2nd circuit (cossack pause, chop holds, TRX) + rope intervals."
+        },
+        "Roam": {
+          "main": "Pick: A) 20-min ruck 15-20 lb with posture pauses · B) Z2 bike with pickups every 3 min · C) 20+ min family play (counts, resets after).",
+          "ext5": "World's greatest + dead hangs.",
+          "ext25": "45-min ruck or second walk."
+        }
+      }
+    },
+    "Power": {
+      "tempo": "Controlled down, explosive up. Speed beats load. When speed dies, the set is over.",
+      "workouts": {
+        "Build": {
+          "main": "Reset + prime (5 min) → 4 rounds: Plyo Push-Up (bench) x6 · KB Swing x12 · Slam Ball Rotational Throw x5/side · Jump Split Squat x4/side stick it → VO2: bike 2 x 45-sec near all-out / 45 easy → breathe.",
+          "ext5": "2 more VO2 rounds.",
+          "ext25": "2nd circuit: box jump combo, explosive TRX row, chest pass, fast carry + 5-min Z2."
+        },
+        "Miles": {
+          "main": "3-min build → 14-min fartlek: 8 x 30-sec quick / 75-sec easy jog → walk down. Run tall, run like a QB.",
+          "ext5": "4 x 15-sec strides at 85-90%.",
+          "ext25": "Add 15-min Z2 tail + full lower stretch."
+        },
+        "Linear": {
+          "main": "Reset (4 min) → 14-min rotation 40/20: Explosive Floor Press x6 · KB Swing x12 · Explosive Step-Up x5/side · Fast Pallof press-outs x8/side → down-shift.",
+          "ext5": "MB overhead slams + fast sandbag carry x2.",
+          "ext25": "Pump block + 6 x 20/10 bike sprints."
+        },
+        "Antidote": {
+          "main": "Dynamic flow: breathing → hip switches → hip flexor → T-spine → world's greatest → MOVEMENT SKILLS 4 min (high knee skip, lateral skip, carioca, backpedal, shuffle) → fast dead bugs, bird dog, side plank → dead hangs + box breathing.",
+          "ext5": "Pogo hops 3x20 + eyes-closed balance 30s/side.",
+          "ext25": "Footwork ladder block + slow stretch repeat."
+        },
+        "Engine": {
+          "main": "THE NORWEGIAN NOD. Pick: A) bike 3 x 3-min hard / 2-min easy · B) same on foot · C) 10 x 40-sec fast bodyweight cycle / 20 rest.",
+          "ext5": "One more 3-min rep = true 4x4.",
+          "ext25": "Full recovery, then 15-min Z2 + stretch."
+        },
+        "Lateral": {
+          "main": "Reset (4 min) → 14-min circuit: Lateral Bound to Stick x4/side · 1-Arm DB Push Press x5/side · Slam Ball Side Toss x5/side · Fast Suitcase Carry 20 steps/side → down-shift.",
+          "ext5": "SL KB swings + explosive TRX rows x2.",
+          "ext25": "2nd circuit + Tabata bike 20/10 x8."
+        },
+        "Roam": {
+          "main": "Pick: A) ruck 20-25 lb + 4 brisk surges (never run in the vest) · B) genuinely easy Z2 spin · C) 20+ min sport or play (counts, resets after).",
+          "ext5": "World's greatest + dead hangs.",
+          "ext25": "45-min ruck. Easy volume, Sunday is coming."
+        }
+      }
+    },
+    "Recovery": {
+      "tempo": "Recovery week. Easy 20s only. The streak lives, the intensity naps.",
+      "workouts": {
+        "*": {
+          "main": "Pick any: Antidote flow · 20-min Z2 walk/ruck (light) · easy spin · easy play with the kids. Emergency 20 cap doesn't apply this week.",
+          "ext5": "Extra stretch or dead hangs.",
+          "ext25": "Longer easy walk. That's it. Recover."
+        }
+      }
+    }
+  }
+}

@@ -1,13 +1,18 @@
 // Daily 20 Streak Tracker - Cloudflare Worker
 // Static files in public/ are served by the ASSETS binding before this runs.
-// This handles /api/* only. Storage is Workers KV, one blob per profile.
+// This handles /api/* only. Storage is Workers KV, keyed per profile:
+//   auth:<profile>     salted PIN hash
+//   entries:<profile>  the log
+//   program:<profile>  the training program (see public/programs/*.json)
 
 const entriesKey = (profile) => `entries:${profile}`;
 const authKey = (profile) => `auth:${profile}`;
+const programKey = (profile) => `program:${profile}`;
 
 const PROFILE_RE = /^[a-z0-9_-]{2,24}$/;
 const STATUSES = ["full", "emergency", "sport", "sick"];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_PROGRAM_BYTES = 200_000;
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -58,6 +63,91 @@ async function authenticate(request, env, { allowClaim = false } = {}) {
   return { profile, claimed: false };
 }
 
+// A program describes its own shape, so the tracker can render a 7-day-type
+// periodized season or a single repeated workout with the same code path.
+// Rejects anything that would make the client throw while rendering.
+function validateProgram(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return "Program must be an object.";
+  if (JSON.stringify(p).length > MAX_PROGRAM_BYTES) return "Program is too large.";
+
+  if (typeof p.name !== "string" || !p.name.trim()) return "Program needs a name.";
+  if (!Number.isFinite(p.baseMinutes) || p.baseMinutes < 1 || p.baseMinutes > 600) {
+    return "baseMinutes must be between 1 and 600.";
+  }
+  if (!Number.isInteger(p.seasonDays) || p.seasonDays < 1 || p.seasonDays > 3650) {
+    return "seasonDays must be between 1 and 3650.";
+  }
+  if (typeof p.startDate !== "string" || !DATE_RE.test(p.startDate)) {
+    return "startDate must be YYYY-MM-DD.";
+  }
+
+  if (!Array.isArray(p.extensions)) return "extensions must be an array.";
+  if (p.extensions.length > 6) return "At most 6 extension tiers.";
+  const extIds = new Set();
+  for (const e of p.extensions) {
+    if (!e || typeof e.id !== "string" || !/^[a-z0-9_]{1,16}$/.test(e.id)) return "Bad extension id.";
+    if (extIds.has(e.id)) return "Duplicate extension id.";
+    extIds.add(e.id);
+    if (typeof e.label !== "string" || e.label.length > 12) return "Bad extension label.";
+    if (!Number.isFinite(e.xp) || e.xp < 0 || e.xp > 100) return "Extension xp must be 0-100.";
+  }
+
+  if (!p.dayTypes || typeof p.dayTypes !== "object") return "dayTypes must be an object.";
+  for (let d = 0; d < 7; d++) {
+    if (typeof p.dayTypes[String(d)] !== "string" || !p.dayTypes[String(d)].trim()) {
+      return `dayTypes needs a name for weekday ${d}.`;
+    }
+  }
+
+  if (!p.cycle || !Array.isArray(p.cycle.blocks) || !p.cycle.blocks.length) {
+    return "cycle.blocks must be a non-empty array.";
+  }
+  if (p.cycle.blocks.length > 24) return "At most 24 cycle blocks.";
+  for (const b of p.cycle.blocks) {
+    if (!b || typeof b.phase !== "string" || !b.phase.trim()) return "Each cycle block needs a phase.";
+    if (!Number.isInteger(b.weeks) || b.weeks < 1 || b.weeks > 52) return "Block weeks must be 1-52.";
+    if (!p.phases || !p.phases[b.phase]) return `cycle references missing phase "${b.phase}".`;
+  }
+  if (p.cycle.cruiseWeeks !== undefined && !Array.isArray(p.cycle.cruiseWeeks)) {
+    return "cruiseWeeks must be an array.";
+  }
+
+  if (!p.phases || typeof p.phases !== "object") return "phases must be an object.";
+  const phaseNames = Object.keys(p.phases);
+  if (!phaseNames.length) return "Program needs at least one phase.";
+  if (phaseNames.length > 24) return "At most 24 phases.";
+  for (const name of phaseNames) {
+    const ph = p.phases[name];
+    if (!ph || typeof ph !== "object") return `Phase "${name}" must be an object.`;
+    if (ph.tempo !== undefined && typeof ph.tempo !== "string") return `Phase "${name}" tempo must be a string.`;
+    if (!ph.workouts || typeof ph.workouts !== "object") return `Phase "${name}" needs workouts.`;
+    const keys = Object.keys(ph.workouts);
+    if (!keys.length) return `Phase "${name}" needs at least one workout.`;
+    if (keys.length > 32) return `Phase "${name}" has too many workouts.`;
+    for (const k of keys) {
+      const w = ph.workouts[k];
+      if (!w || typeof w !== "object") return `Workout "${name}/${k}" must be an object.`;
+      if (typeof w.main !== "string") return `Workout "${name}/${k}" needs a main string.`;
+      for (const id of extIds) {
+        if (w[id] !== undefined && typeof w[id] !== "string") {
+          return `Workout "${name}/${k}" extension "${id}" must be a string.`;
+        }
+      }
+    }
+  }
+
+  // Every weekday must resolve to a workout in every phase, via its own key or "*".
+  for (const name of phaseNames) {
+    const w = p.phases[name].workouts;
+    if (w["*"]) continue;
+    for (let d = 0; d < 7; d++) {
+      const t = p.dayTypes[String(d)];
+      if (!w[t]) return `Phase "${name}" has no workout for day type "${t}" and no "*" fallback.`;
+    }
+  }
+  return null;
+}
+
 const loadEntries = (env, profile) => env.DAILY20.get(entriesKey(profile), "json").then((e) => e || {});
 const saveEntries = (env, profile, entries) =>
   env.DAILY20.put(entriesKey(profile), JSON.stringify(entries));
@@ -72,9 +162,19 @@ export default {
     }
 
     // Claim-or-verify a profile. The only endpoint that may create one.
+    // A claim may carry the starting program; verification ignores it.
     if (pathname === "/api/auth" && request.method === "POST") {
       const auth = await authenticate(request, env, { allowClaim: true });
       if (auth.error) return json({ ok: false, error: auth.error }, 401);
+
+      if (auth.claimed) {
+        const body = await request.json().catch(() => ({}));
+        if (body && body.program) {
+          const bad = validateProgram(body.program);
+          if (bad) return json({ ok: false, error: bad }, 400);
+          await env.DAILY20.put(programKey(auth.profile), JSON.stringify(body.program));
+        }
+      }
       return json({ ok: true, claimed: auth.claimed, profile: auth.profile });
     }
 
@@ -83,14 +183,29 @@ export default {
     const { profile } = auth;
 
     if (pathname === "/api/state" && request.method === "GET") {
-      return json({ profile, entries: await loadEntries(env, profile) });
+      const [entries, program] = await Promise.all([
+        loadEntries(env, profile),
+        env.DAILY20.get(programKey(profile), "json"),
+      ]);
+      return json({ profile, entries, program: program || null });
+    }
+
+    if (pathname === "/api/program" && request.method === "PUT") {
+      const body = await request.json().catch(() => null);
+      const bad = validateProgram(body);
+      if (bad) return json({ error: bad }, 400);
+      await env.DAILY20.put(programKey(profile), JSON.stringify(body));
+      return json({ ok: true, program: body });
     }
 
     // Same payload as /api/state, but as a file the browser will download.
     if (pathname === "/api/export" && request.method === "GET") {
-      const entries = await loadEntries(env, profile);
+      const [entries, program] = await Promise.all([
+        loadEntries(env, profile),
+        env.DAILY20.get(programKey(profile), "json"),
+      ]);
       return json(
-        { profile, exportedAt: new Date().toISOString(), entries },
+        { profile, exportedAt: new Date().toISOString(), program: program || null, entries },
         200,
         { "Content-Disposition": `attachment; filename="daily20-${profile}.json"` },
       );
@@ -98,15 +213,25 @@ export default {
 
     if (pathname === "/api/log" && request.method === "POST") {
       const body = await request.json().catch(() => ({}));
-      const { date, status, ext5, ext25, loggedAt } = body;
+      const { date, status, exts, loggedAt } = body;
       if (!DATE_RE.test(date || "")) return json({ error: "bad date" }, 400);
       if (!STATUSES.includes(status)) return json({ error: "bad status" }, 400);
+
+      // Extensions are an open-ended {id: bool} map, since a program defines
+      // its own tiers. Pre-v2 entries used fixed ext5/ext25 booleans.
+      const cleanExts = {};
+      if (exts && typeof exts === "object" && !Array.isArray(exts)) {
+        for (const [k, v] of Object.entries(exts)) {
+          if (/^[a-z0-9_]{1,16}$/.test(k) && v === true) cleanExts[k] = true;
+        }
+      }
+      if (body.ext5 === true) cleanExts.ext5 = true;
+      if (body.ext25 === true) cleanExts.ext25 = true;
 
       const entries = await loadEntries(env, profile);
       entries[date] = {
         status,
-        ext5: !!ext5,
-        ext25: !!ext25,
+        exts: cleanExts,
         loggedAt: loggedAt || new Date().toISOString(),
       };
       await saveEntries(env, profile, entries);

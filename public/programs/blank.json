@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "blank",
+  "name": "My Program",
+  "baseMinutes": 10,
+  "startDate": null,
+  "seasonDays": 365,
+  "extensions": [
+    { "id": "ext1", "label": "+5", "xp": 3 }
+  ],
+  "dayTypes": {
+    "0": "Daily",
+    "1": "Daily",
+    "2": "Daily",
+    "3": "Daily",
+    "4": "Daily",
+    "5": "Daily",
+    "6": "Daily"
+  },
+  "cycle": {
+    "blocks": [
+      { "phase": "Base", "weeks": 1 }
+    ],
+    "cruiseWeeks": []
+  },
+  "phases": {
+    "Base": {
+      "tempo": "",
+      "workouts": {
+        "*": {
+          "main": ""
+        }
+      }
+    }
+  }
+}
