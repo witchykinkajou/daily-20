@@ -11,11 +11,11 @@
     "binding": "ASSETS"
   },
 
-  // Run `npm run kv:create` and paste the returned id below.
+  // Created with `npm run kv:create`.
   "kv_namespaces": [
     {
       "binding": "DAILY20",
-      "id": "PASTE_KV_NAMESPACE_ID_HERE"
+      "id": "5c2152a49f174d91b5b92b368e2b2184"
     }
   ],
 
