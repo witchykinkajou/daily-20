@@ -5,681 +5,1311 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#050505">
 <title>Daily 20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 <style>
   :root {
-    --bg:#0f1115; --card:#181c24; --card2:#1f2430; --line:#2a3040;
-    --text:#e8eaf0; --dim:#8b93a7; --green:#3fb950; --gold:#e3b341;
-    --blue:#58a6ff; --purple:#bc8cff; --red:#f85149; --flame:#ff7a18;
+    --bg:#050505;
+    --text:#f2f2f2;
+    --dim1:#9b9b9b; --dim2:#8a8a8a; --dim3:#6f6f6f; --dim4:#6a6a6a; --dim5:#4e4e4e; --dim6:#333;
+    --line1:#2e2e2e; --line2:#1c1c1c; --line3:#1a1a1a;
+    --sunk:#121212; --sunk2:#111; --sunk3:#0e0e0e;
+    --gold:#b8862f; --gold-lt:#d8c39a; --gold-dim:#8a7448; --gold-line:#6a5526;
+    --gold-hi:#f6c86a; --gold-lo:#c9922f; --gold-bg:#2a2113; --gold-ink:#3d2a06;
+    --bar-cur:#1d1a13; --bar-past:#6d5a2c;
+    --red:#5a2a2a; --err:#c96a5a;
+    --mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --rs: min(280px, 72vw);
+    --padtop: max(34px, calc(14px + env(safe-area-inset-top, 0px)));
+    --padbot: max(22px, calc(10px + env(safe-area-inset-bottom, 0px)));
   }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding-bottom:40px; }
-  .wrap { max-width:640px; margin:0 auto; padding:16px; }
-  header { display:flex; align-items:center; justify-content:space-between; padding:8px 0 4px; }
-  h1 { font-size:20px; letter-spacing:0.5px; }
-  h1 span { color:var(--flame); }
-  .level-chip { background:var(--card2); border:1px solid var(--line); border-radius:20px; padding:6px 12px; font-size:13px; font-weight:600; }
-  .xpbar { height:8px; background:var(--card2); border-radius:4px; margin:10px 0 2px; overflow:hidden; }
-  .xpbar > div { height:100%; background:linear-gradient(90deg,var(--gold),var(--flame)); border-radius:4px; transition:width .6s ease; }
-  .xplabel { font-size:12px; color:var(--dim); display:flex; justify-content:space-between; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-top:14px; }
-  .streak-row { display:flex; gap:12px; margin-top:14px; }
-  .stat-box { flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 10px; text-align:center; }
-  .stat-box .big { font-size:28px; font-weight:800; }
-  .stat-box .lbl { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
-  .flame { color:var(--flame); }
-  .today-head { display:flex; justify-content:space-between; align-items:baseline; }
-  .today-head h2 { font-size:17px; }
-  .phase-tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 8px; border-radius:10px; background:var(--card2); border:1px solid var(--line); }
-  .daymeta { color:var(--dim); font-size:13px; margin-top:4px; }
-  details { margin-top:12px; background:var(--card2); border-radius:12px; padding:10px 12px; }
-  summary { cursor:pointer; font-weight:600; font-size:14px; }
-  .wo-block { margin-top:8px; font-size:14px; line-height:1.55; }
-  .wo-block b { color:var(--gold); }
-  .wo-block .ext { color:var(--dim); font-size:13px; margin-top:6px; }
-  .btn-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
-  button { border:none; border-radius:12px; padding:14px 10px; font-size:15px; font-weight:700; cursor:pointer; color:#fff; }
-  .b-full { background:var(--green); grid-column:1 / -1; font-size:17px; padding:18px; }
-  .b-emerg { background:#2f6feb; }
-  .b-sport { background:#8957e5; }
-  .b-sick { background:#57606a; }
-  .b-clear { background:transparent; border:1px solid var(--line); color:var(--dim); }
-  .toggles { display:flex; gap:10px; margin-top:12px; }
-  .tog { flex:1; text-align:center; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--card2); color:var(--dim); font-weight:600; font-size:14px; cursor:pointer; user-select:none; }
-  .tog.on { border-color:var(--gold); color:var(--gold); background:rgba(227,179,65,0.1); }
-  .done-banner { text-align:center; padding:10px 0 2px; }
-  .done-banner .big { font-size:40px; }
-  .done-banner p { color:var(--dim); font-size:14px; margin-top:4px; }
-  .heatmap { display:grid; grid-template-rows:repeat(7,10px); grid-auto-flow:column; grid-auto-columns:10px; gap:3px; overflow-x:auto; padding:4px 0 8px; }
-  .cell { width:10px; height:10px; border-radius:2px; background:var(--card2); }
-  .cell.full { background:var(--green); } .cell.ext { background:var(--gold); }
-  .cell.emergency { background:var(--blue); } .cell.sport { background:var(--purple); }
-  .cell.sick { background:#6e7681; } .cell.miss { background:rgba(248,81,73,0.45); }
-  .cell.today { outline:2px solid #fff; outline-offset:1px; }
-  .cell.past { cursor:pointer; }
-  .legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--dim); margin-top:6px; }
-  .legend span::before { content:"■ "; }
-  .lg-full::before { color:var(--green); } .lg-ext::before { color:var(--gold); }
-  .lg-em::before { color:var(--blue); } .lg-sp::before { color:var(--purple); }
-  .lg-sick::before { color:#6e7681; } .lg-miss::before { color:rgba(248,81,73,0.45); }
-  .badges { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin-top:10px; }
-  .badge { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 6px; text-align:center; opacity:0.35; }
-  .badge.won { opacity:1; border-color:var(--gold); box-shadow:0 0 12px rgba(227,179,65,0.15); }
-  .badge .ico { font-size:24px; }
-  .badge .nm { font-size:11px; font-weight:700; margin-top:4px; }
-  .badge .ds { font-size:10px; color:var(--dim); margin-top:2px; }
-  h3 { font-size:15px; margin-bottom:4px; }
-  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--card2); border:1px solid var(--gold); color:var(--text); padding:12px 20px; border-radius:14px; font-weight:700; z-index:99; box-shadow:0 8px 30px rgba(0,0,0,0.5); text-align:center; max-width:90vw; }
-  .hidden { display:none; }
-  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
-  /* Must out-specify .modal-bg's display:flex, which is declared after .hidden. */
-  .modal-bg.hidden, .toast.hidden { display:none; }
-  .modal { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; width:100%; max-width:400px; }
-  input[type=password], input[type=text] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:16px; margin-top:10px; }
-  .subtext { color:var(--dim); font-size:13px; margin-top:8px; line-height:1.5; }
-  select, textarea, input[type=number], input[type=date] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:16px; margin-top:10px; font-family:inherit; }
-  textarea { min-height:90px; resize:vertical; line-height:1.5; }
-  .modal.wide { max-width:520px; max-height:88vh; overflow-y:auto; }
-  .ed-sec { border-top:1px solid var(--line); margin-top:18px; padding-top:14px; }
-  .ed-sec > h4 { font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin-bottom:4px; }
+  html, body { height:100%; }
+  body {
+    background:var(--bg); color:var(--text); overflow:hidden;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hidden { display:none !important; }
+
+  #glow {
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    background:radial-gradient(120% 70% at 50% 88%, rgba(255,190,90,0) 0%, transparent 70%);
+  }
+
+  /* ---------- screen stack ---------- */
+  #stack {
+    position:fixed; inset:0; z-index:2;
+    overflow-y:scroll; overflow-x:hidden;
+    scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  #stack::-webkit-scrollbar { display:none; }
+  .screen { height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; }
+  .inner {
+    height:100%; width:100%; max-width:430px; margin:0 auto;
+    padding:var(--padtop) 22px var(--padbot);
+    display:flex; flex-direction:column;
+  }
+  .scrolls { overflow-y:auto; }
+
+  /* ---------- the season band ---------- */
+  .band { display:flex; gap:3px; flex:none; }
+  .band > div { height:4px; border-radius:2px; min-width:2px; }
+  .seg-past { background:var(--dim6); }
+  .seg-cur  { background:var(--gold); }
+  .seg-next { background:var(--line3); }
+  .bandlbl {
+    margin-top:12px; display:flex; justify-content:space-between; gap:10px; flex:none;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.14em;
+    color:var(--dim4); text-transform:uppercase;
+  }
+  .bandlbl span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* ---------- today ---------- */
+  .todaybody {
+    margin-top:30px; flex:1 1 auto; min-height:0; overflow-y:auto;
+    display:flex; flex-direction:column; gap:14px;
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .todaybody::-webkit-scrollbar { display:none; }
+  .todaybody.more {
+    -webkit-mask-image:linear-gradient(180deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+    mask-image:linear-gradient(180deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+  }
+  .t-title { font-size:clamp(30px, 9.2vw, 38px); line-height:1.08; font-weight:300; letter-spacing:-0.02em; }
+  .t-note { font-size:14px; line-height:1.5; color:var(--dim3); font-style:italic; }
+
+  .steps { display:flex; flex-direction:column; gap:12px; }
+  .pickhead {
+    font-family:var(--mono); font-size:10px; letter-spacing:0.16em;
+    color:var(--gold-dim); text-transform:uppercase; margin-bottom:-2px;
+  }
+  .step { display:grid; grid-template-columns:44px 1fr; gap:12px; align-items:baseline; }
+  .step .mk {
+    font-family:var(--mono); font-size:11px; letter-spacing:0.02em;
+    color:var(--gold-dim); text-align:right; white-space:nowrap;
+  }
+  .step .tx { font-size:15px; line-height:1.5; color:var(--dim1); }
+
+  .exts { display:flex; gap:10px; margin-top:14px; margin-bottom:12px; flex:none; }
+  .ext {
+    flex:1; height:50px; border-radius:12px; border:1px solid var(--line1); color:var(--dim2);
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+    transition:all 160ms ease; cursor:pointer; user-select:none;
+  }
+  .ext.on { border-color:var(--gold-line); background:rgba(184,134,47,0.14); color:var(--gold-lt); }
+  .ext.disabled { opacity:0.3; pointer-events:none; }
+
+  .stakes {
+    margin-bottom:11px; flex:none;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; color:var(--gold-dim);
+  }
+
+  .bulb {
+    height:clamp(178px, 30dvh, 268px); border-radius:26px; position:relative; overflow:hidden; flex:none;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    cursor:pointer; touch-action:none; user-select:none;
+  }
+  .bulb.off { pointer-events:none; opacity:0.5; }
+  .filament { position:absolute; bottom:21%; left:20%; width:60%; border-radius:3px; }
+  .gloss { position:absolute; inset:0; background:linear-gradient(193deg, rgba(255,255,255,0.09) 0%, transparent 32%); }
+  .bulb-t { position:relative; font-size:clamp(34px, 10.5vw, 44px); letter-spacing:-0.01em; transition:color 220ms ease; text-align:center; padding:0 16px; }
+  .bulb-s { position:relative; font-family:var(--mono); font-size:11px; letter-spacing:0.18em; transition:color 220ms ease; text-align:center; }
+
+  .footlink {
+    margin-top:15px; flex:none; display:flex; align-items:center; justify-content:center; gap:14px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.12em; color:var(--dim5);
+  }
+  .footlink span { cursor:pointer; }
+  .footlink #undoLink { color:var(--dim3); border-bottom:1px solid var(--line1); }
+
+  .offseason { flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+  .offseason .big { font-size:clamp(28px, 8.6vw, 38px); font-weight:300; letter-spacing:-0.02em; line-height:1.12; }
+  .offseason p { font-size:15px; line-height:1.55; color:var(--dim1); }
+
+  /* ---------- nav ---------- */
+  .navrow {
+    display:flex; justify-content:space-between; flex:none;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.14em; color:var(--dim4);
+  }
+  .navrow span:last-child { cursor:pointer; color:var(--dim2); }
+
+  /* ---------- the ring ---------- */
+  .ringwrap { margin-top:20px; display:flex; justify-content:center; flex:none; }
+  .ring { width:var(--rs); height:var(--rs); position:relative; }
+  .ticks-base, .ticks-lit {
+    position:absolute; inset:0; border-radius:50%;
+    -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%, transparent 0 82.86%, #000 82.86% 97.14%, transparent 97.14%);
+    mask-image:radial-gradient(circle closest-side at 50% 50%, transparent 0 82.86%, #000 82.86% 97.14%, transparent 97.14%);
+  }
+  .lit-clip { position:absolute; inset:0; }
+  .mark { position:absolute; left:50%; top:50%; margin-left:-1px; }
+  .ring-center {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:4px; text-align:center;
+  }
+  .ring-center .num { font-size:clamp(52px, 17vw, 68px); font-weight:600; letter-spacing:-0.035em; line-height:1; }
+  .ring-center .cap { font-family:var(--mono); font-size:11px; letter-spacing:0.14em; color:var(--dim4); }
+  .ring-center .run { margin-top:8px; font-family:var(--mono); font-size:12px; letter-spacing:0.1em; color:var(--gold); }
+
+  /* ---------- unit bars ---------- */
+  .bars { margin-top:18px; display:flex; gap:3px; align-items:flex-end; flex:none; }
+  .bar { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; min-width:0; }
+  .bar-well {
+    width:100%; height:46px; border-radius:4px; background:var(--sunk);
+    display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden;
+    border:1px solid transparent;
+  }
+  .bar.cur .bar-well { background:var(--bar-cur); border-color:var(--gold-line); }
+  .bar-fill { background:var(--bar-past); }
+  .bar.cur .bar-fill { background:linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); box-shadow:0 0 10px -1px rgba(246,200,106,0.5); }
+  .bar-lbl { font-family:var(--mono); font-size:9.5px; letter-spacing:0.04em; color:var(--dim5); }
+  .bar.cur .bar-lbl { color:var(--gold-lt); }
+
+  .blockhead { margin-top:22px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex:none; }
+  .blockhead .name { font-size:21px; font-weight:400; }
+  .blockhead .count { font-family:var(--mono); font-size:11px; letter-spacing:0.1em; color:var(--dim4); white-space:nowrap; }
+  .blocknote { margin-top:7px; font-size:14px; line-height:1.5; color:var(--dim2); flex:none; }
+  .blockrules { margin-top:9px; font-size:13.5px; line-height:1.5; color:var(--dim3); font-style:italic; flex:none; }
+
+  /* ---------- the block skeleton ---------- */
+  .skeleton { margin-top:14px; display:flex; gap:3px; flex:none; }
+  .skeleton > div { height:3px; border-radius:2px; background:var(--line3); min-width:3px; }
+  .skeleton > div.done { background:var(--dim6); }
+  .skeleton > div.cur  { background:var(--gold); }
+  .skcaption {
+    margin-top:8px; flex:none;
+    font-family:var(--mono); font-size:9px; letter-spacing:0.1em; color:var(--dim6);
+  }
+  .skcaption b { color:var(--gold-lt); font-weight:500; }
+
+  /* ---------- day grid ---------- */
+  .dowhead {
+    margin-top:16px; display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; flex:none;
+    font-family:var(--mono); font-size:9px; letter-spacing:0.08em; color:var(--dim6); text-align:center;
+  }
+  .grid { margin-top:6px; display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; flex:none; }
+  .cell {
+    position:relative; height:38px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:10.5px; transition:all 200ms ease;
+    border:1px solid transparent; cursor:pointer;
+  }
+  .cell.testday::after {
+    content:''; position:absolute; top:4px; right:4px;
+    width:3px; height:3px; border-radius:50%; background:currentColor; opacity:0.65;
+  }
+  .cell.pad { background:none; border:none; cursor:default; }
+  .cell.future { background:var(--sunk3); color:var(--dim6); cursor:default; }
+  .cell.missed { background:var(--sunk2); border-color:#2a2a2a; color:#4a4a4a; }
+  .cell.today  { background:var(--gold-bg); border-color:var(--gold-line); color:var(--gold); }
+  .cell.full {
+    background:radial-gradient(70% 110% at 50% 40%, var(--gold-hi) 0%, var(--gold-lo) 100%);
+    color:var(--gold-ink); box-shadow:0 0 12px -3px rgba(246,200,106,0.5);
+  }
+  .cell.ext {
+    background:radial-gradient(70% 110% at 50% 40%, #fff0cf 0%, #e0a63c 100%);
+    color:var(--gold-ink); box-shadow:0 0 16px -2px rgba(246,200,106,0.7); font-weight:600;
+  }
+  .cell.emergency { background:var(--bar-past); color:#1a1305; }
+  .cell.sport { background:linear-gradient(180deg,#7d8a93,#4d565c); color:#10161a; }
+  .cell.sick { background:#333; color:#8a8a8a; }
+
+  .legend {
+    margin-top:12px; display:flex; flex-wrap:wrap; gap:6px 12px; flex:none;
+    font-family:var(--mono); font-size:9.5px; letter-spacing:0.06em; color:var(--dim5);
+  }
+  .legend i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; }
+
+  .seasonfoot {
+    margin-top:18px; display:flex; justify-content:space-between; gap:8px; flex:none;
+    font-family:var(--mono); font-size:10px; letter-spacing:0.1em; color:var(--dim5);
+    border-top:1px solid var(--line2); padding-top:14px;
+  }
+  .caselink {
+    margin-top:14px; padding-bottom:4px; text-align:center; flex:none; cursor:pointer;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.12em; color:var(--dim5);
+  }
+
+  /* ---------- the record ---------- */
+  .recstats {
+    margin-top:26px; display:flex; flex-wrap:wrap; gap:6px 18px; flex:none;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.1em; color:var(--dim4);
+  }
+  .recstats b { color:var(--gold-lt); font-weight:500; }
+  .badges { margin-top:24px; display:grid; grid-template-columns:repeat(auto-fill, minmax(94px, 1fr)); gap:8px; flex:none; }
+  .badge {
+    background:var(--sunk); border:1px solid var(--line2); border-radius:12px;
+    padding:12px 6px; text-align:center; opacity:0.32; transition:all 200ms ease;
+  }
+  .badge.won { opacity:1; border-color:var(--gold-line); background:#14110b; box-shadow:0 0 16px -6px rgba(246,200,106,0.4); }
+  .badge .ico { font-size:22px; filter:grayscale(1); }
+  .badge.won .ico { filter:none; }
+  .badge .nm { font-size:11px; font-weight:600; margin-top:5px; }
+  .badge.won .nm { color:var(--gold-lt); }
+  .badge .ds { font-family:var(--mono); font-size:8.5px; line-height:1.4; color:var(--dim5); margin-top:3px; }
+
+  .datasec { margin-top:30px; padding-top:18px; border-top:1px solid var(--line2); flex:none; padding-bottom:10px; }
+  .datasec .who {
+    font-family:var(--mono); font-size:10px; letter-spacing:0.12em;
+    color:var(--dim5); text-transform:uppercase; margin-bottom:12px;
+  }
+  .datasec .who b { color:var(--gold-lt); font-weight:500; }
+  .datarow { display:flex; flex-direction:column; gap:8px; }
+
+  /* ---------- sheets ---------- */
+  .scrim {
+    position:fixed; inset:0; z-index:60; background:rgba(0,0,0,0.82);
+    display:flex; align-items:flex-end; justify-content:center; padding:16px;
+    padding-bottom:max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  .sheet {
+    width:100%; max-width:430px; background:#0c0c0c; border:1px solid var(--line1);
+    border-radius:22px; padding:22px 20px; display:flex; flex-direction:column; gap:12px;
+    max-height:88dvh; overflow-y:auto;
+  }
+  .sheet.tall { max-height:92dvh; }
+  .sheet h3 { font-size:19px; font-weight:400; letter-spacing:-0.01em; flex:none; }
+  .sheet .sub {
+    font-family:var(--mono); font-size:10.5px; letter-spacing:0.1em;
+    color:var(--dim4); text-transform:uppercase; flex:none;
+  }
+  .sheet .prose { font-size:14px; line-height:1.55; color:var(--dim2); flex:none; }
+  .sheet .err { font-size:13px; line-height:1.5; color:var(--err); flex:none; }
+  .sheet .exts { margin:2px 0 0; }
+  .opt {
+    height:52px; border-radius:12px; border:1px solid var(--line1); background:var(--sunk);
+    color:var(--text); font-size:15px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:all 160ms ease; flex:none; text-align:center;
+  }
+  .opt:active { transform:scale(0.985); }
+  .opt.primary { border-color:var(--gold-line); background:rgba(184,134,47,0.14); color:var(--gold-lt); }
+  .opt.quiet { border-color:transparent; background:transparent; color:var(--dim5); height:44px; font-size:13px; }
+  .opt.danger { color:var(--err); }
+
+  /* ---------- form controls ---------- */
+  input, select, textarea {
+    width:100%; border-radius:12px; border:1px solid var(--line1);
+    background:var(--sunk); color:var(--text); font-size:16px; font-family:inherit;
+    padding:14px; line-height:1.4;
+  }
+  input, select { height:52px; padding:0 14px; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--gold-line); }
+  input.pin { font-family:var(--mono); letter-spacing:0.2em; }
+  textarea { min-height:104px; resize:vertical; line-height:1.55; font-size:15px; }
+  textarea.steps-input { font-family:var(--mono); font-size:13px; min-height:150px; }
+
+  /* ---------- program editor ---------- */
+  .ed-sec { border-top:1px solid var(--line2); margin-top:6px; padding-top:16px; flex:none; }
+  .ed-sec > h4 {
+    font-family:var(--mono); font-size:10px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--gold-dim); margin-bottom:4px; font-weight:500;
+  }
+  .ed-hint { font-size:12.5px; line-height:1.5; color:var(--dim5); margin-bottom:10px; }
   .ed-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
-  .ed-row > label { flex:0 0 68px; font-size:13px; color:var(--dim); }
-  .ed-row > input, .ed-row > select { margin-top:0; }
-  .ed-row .grow { flex:1; }
-  .ed-x { flex:0 0 auto; background:transparent; border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer; font-weight:600; }
-  .ed-add { background:transparent; border:1px dashed var(--line); color:var(--blue); border-radius:10px; padding:10px; font-size:13px; width:100%; margin-top:10px; cursor:pointer; font-weight:600; }
-  .wo-row { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin-top:8px; cursor:pointer; }
-  .wo-row .nm { font-weight:600; font-size:14px; }
-  .wo-row .pv { font-size:12px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:230px; }
-  .wo-row .pv.empty { color:var(--red); }
+  .ed-row > label { flex:0 0 70px; font-family:var(--mono); font-size:10.5px; letter-spacing:0.08em; color:var(--dim4); text-transform:uppercase; }
+  .ed-row .grow { flex:1; min-width:0; }
+  .ed-x {
+    flex:0 0 auto; background:transparent; border:1px solid var(--line1); color:var(--dim5);
+    border-radius:10px; padding:0 12px; height:52px; font-size:12px; cursor:pointer;
+    font-family:var(--mono); letter-spacing:0.06em;
+  }
+  .ed-add {
+    background:transparent; border:1px dashed var(--line1); color:var(--gold-dim);
+    border-radius:12px; padding:12px; font-size:12px; width:100%; margin-top:10px; cursor:pointer;
+    font-family:var(--mono); letter-spacing:0.1em; text-transform:uppercase;
+  }
+  .wo-row {
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    background:var(--sunk); border:1px solid var(--line2); border-radius:12px;
+    padding:12px 14px; margin-top:8px; cursor:pointer;
+  }
+  .wo-row .nm { font-size:14px; flex:0 0 auto; }
+  .wo-row .pv { font-size:12px; color:var(--dim5); text-align:right; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .wo-row .pv.empty { color:var(--gold-dim); font-style:italic; }
+  .ed-phase { margin-top:18px; }
+  .ed-phase > .ttl {
+    font-family:var(--mono); font-size:11px; letter-spacing:0.12em;
+    color:var(--gold-lt); text-transform:uppercase; margin-bottom:6px;
+  }
+
+  .toast {
+    position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom, 0px));
+    transform:translateX(-50%); z-index:90; max-width:86vw; text-align:center;
+    background:#100e0a; border:1px solid var(--gold-line); color:var(--gold-lt);
+    padding:13px 20px; border-radius:14px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    box-shadow:0 10px 40px rgba(0,0,0,0.7);
+  }
+
+  /* ---------- sign in ---------- */
+  #authScreen {
+    position:fixed; inset:0; z-index:80; background:var(--bg);
+    display:flex; align-items:center; justify-content:center; padding:24px; overflow-y:auto;
+  }
+  #authScreen .box { width:100%; max-width:400px; display:flex; flex-direction:column; gap:14px; }
+  #authScreen .wordmark { font-size:34px; font-weight:300; letter-spacing:-0.02em; }
+  #authScreen .wordmark b { color:var(--gold); font-weight:300; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1 id="appTitle">DAILY <span>20</span></h1>
-    <div class="level-chip" id="levelChip">...</div>
-  </header>
-  <div class="xpbar"><div id="xpFill" style="width:0%"></div></div>
-  <div class="xplabel"><span id="xpNow"></span><span id="xpNext"></span></div>
 
-  <div class="streak-row">
-    <div class="stat-box"><div class="big flame" id="streakNum">0</div><div class="lbl">🔥 streak</div></div>
-    <div class="stat-box"><div class="big" id="dayNum">-</div><div class="lbl" id="dayDenom">day / 365</div></div>
-    <div class="stat-box"><div class="big" id="totalDone">0</div><div class="lbl">logged</div></div>
-  </div>
+<div id="glow"></div>
 
-  <div class="card" id="todayCard"></div>
+<main id="stack" class="hidden">
 
-  <div class="card">
-    <h3>The Season</h3>
-    <div class="heatmap" id="heatmap"></div>
-    <div class="legend">
-      <span class="lg-full">Full</span><span class="lg-ext">Full + EXT</span>
-      <span class="lg-em">Emergency</span><span class="lg-sp">Sport</span>
-      <span class="lg-sick">Sick</span><span class="lg-miss">Missed</span>
+  <!-- ============ 1. TODAY ============ -->
+  <section class="screen" id="scrToday">
+    <div class="inner">
+      <div class="band" id="band"></div>
+      <div class="bandlbl"><span id="monthLbl">—</span><span id="dowLbl">—</span></div>
+
+      <div class="offseason hidden" id="offseason">
+        <div class="big" id="offTitle"></div>
+        <p id="offBody"></p>
+      </div>
+
+      <div class="todaybody" id="todayBody">
+        <div class="t-title" id="tTitle"></div>
+        <div class="steps" id="tSteps"></div>
+        <div class="t-note" id="tNote"></div>
+      </div>
+
+      <div class="exts" id="extRow"></div>
+      <div class="stakes" id="stakes"></div>
+
+      <div class="bulb" id="bulb">
+        <div class="filament" id="filament"></div>
+        <div class="gloss"></div>
+        <div class="bulb-t" id="bulbT">Done</div>
+        <div class="bulb-s" id="bulbS">HOLD TO LOG</div>
+      </div>
+
+      <div class="footlink">
+        <span id="seasonLink">↑ THE SEASON</span>
+        <span id="undoLink" class="hidden">UNDO</span>
+      </div>
     </div>
-    <p class="subtext">Tap any past square to log or fix a day.</p>
-  </div>
+  </section>
 
-  <div class="card">
-    <h3>Trophy Case</h3>
-    <div class="badges" id="badges"></div>
-  </div>
+  <!-- ============ 2. THE SEASON ============ -->
+  <section class="screen" id="scrSeason">
+    <div class="inner scrolls">
+      <div class="navrow"><span>THE SEASON</span><span id="toToday">↓ TODAY</span></div>
 
-  <div class="card">
-    <h3>Your Data</h3>
-    <p class="subtext">Logged in as <b id="whoami">—</b>. Every entry is yours — pull it down as JSON whenever you want.</p>
-    <div class="btn-grid">
-      <button class="b-clear" onclick="openProgram()">✎ Edit my program</button>
-      <button class="b-clear" onclick="exportData()">⬇︎ Download my data</button>
-      <button class="b-clear" style="grid-column:1 / -1" onclick="signOut()">Switch profile</button>
+      <div class="ringwrap">
+        <div class="ring">
+          <div class="ticks-base" id="ticksBase"></div>
+          <div class="lit-clip" id="litClip"><div class="ticks-lit" id="ticksLit"></div></div>
+          <div id="ringMarks"></div>
+          <div class="ring-center">
+            <span class="num" id="litNum">0</span>
+            <span class="cap" id="litCap">DAYS LIT</span>
+            <span class="run" id="streakLine">0 UNBROKEN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bars" id="bars"></div>
+
+      <div class="blockhead">
+        <span class="name" id="monthTitle">—</span>
+        <span class="count" id="monthCount"></span>
+      </div>
+      <div class="blocknote" id="monthNote"></div>
+      <div class="blockrules" id="monthRules"></div>
+
+      <div class="skeleton" id="skeleton"></div>
+      <div class="skcaption" id="skCaption"></div>
+
+      <div class="dowhead"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="grid" id="grid"></div>
+
+      <div class="legend" id="legend"></div>
+
+      <div class="seasonfoot">
+        <span id="longRun">LONGEST 0</span>
+        <span id="missCnt">MISSED 0</span>
+        <span>TAP A DAY TO FIX IT</span>
+      </div>
+
+      <div class="caselink" id="caseLink">↑ THE RECORD</div>
     </div>
-  </div>
-</div>
+  </section>
 
-<div class="modal-bg hidden" id="authModal">
-  <div class="modal">
-    <h3>Who's training?</h3>
-    <p class="subtext">Pick a name and a PIN. A new name starts a fresh 365. The same name and PIN gets you back into your season from any device.</p>
-    <input type="text" id="nameInput" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name — letters, numbers, - or _">
-    <input type="password" id="pinInput" placeholder="PIN — 6 characters or more">
-    <div id="templatePick">
-      <p class="subtext" style="margin-bottom:0">New here? Pick a starting program — you can rewrite all of it later.</p>
+  <!-- ============ 3. THE RECORD ============ -->
+  <section class="screen" id="scrCase">
+    <div class="inner scrolls">
+      <div class="navrow"><span>THE RECORD</span><span id="toSeason">↓ THE SEASON</span></div>
+      <div class="recstats" id="recStats"></div>
+      <div class="badges" id="badges"></div>
+      <div class="datasec">
+        <div class="who">Signed in as <b id="whoami">—</b></div>
+        <div class="datarow">
+          <div class="opt" id="editProgramBtn">Edit my program</div>
+          <div class="opt" id="exportBtn">Download my data</div>
+          <div class="opt quiet" id="signOutBtn">Switch profile</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ SIGN IN ============ -->
+<div id="authScreen" class="hidden">
+  <div class="box">
+    <div class="wordmark">Daily <b>20</b></div>
+    <p class="prose" style="color:var(--dim1)">Pick a name and a PIN. A new name starts a fresh season. The same name and PIN gets you back in from any device.</p>
+    <input type="text" id="nameInput" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name">
+    <input type="password" id="pinInput" class="pin" placeholder="PIN — 6 or more">
+    <div id="templatePick" style="display:flex; flex-direction:column; gap:10px">
+      <div class="sub">New here? Pick a starting program</div>
       <select id="templateSel">
-        <option value="daily-20">Daily 20 — the full periodized season</option>
-        <option value="blank">Start blank — write my own</option>
+        <option value="daily-20">Daily 20 — the full twelve-month season</option>
+        <option value="blank">Blank — write my own</option>
       </select>
-      <p class="subtext" id="tplNote"></p>
     </div>
-    <p class="subtext" id="authError" style="color:var(--red)"></p>
-    <div class="btn-grid"><button class="b-full" onclick="submitAuth()">Let's go</button></div>
+    <p class="err hidden" id="authError"></p>
+    <div class="opt primary" id="authGo">Let's go</div>
   </div>
 </div>
 
-<div class="modal-bg hidden" id="pastModal">
-  <div class="modal">
+<!-- ============ SHEETS ============ -->
+<div class="scrim hidden" id="swapSheet">
+  <div class="sheet">
+    <h3>Log it another way</h3>
+    <div class="sub" id="swapMeta"></div>
+    <div class="opt" data-swap="emergency">Emergency 20</div>
+    <div class="opt" data-swap="sport">Sport swap</div>
+    <div class="opt" data-swap="sick">Sick day</div>
+    <div class="opt quiet" data-close="swapSheet">Cancel</div>
+  </div>
+</div>
+
+<div class="scrim hidden" id="pastSheet">
+  <div class="sheet">
     <h3 id="pastTitle">Log day</h3>
-    <p class="subtext" id="pastMeta"></p>
-    <div id="pastToggles"></div>
-    <div class="btn-grid">
-      <button class="b-full" onclick="logPast('full')">Did the 20</button>
-      <button class="b-emerg" onclick="logPast('emergency')">Emergency 20</button>
-      <button class="b-sport" onclick="logPast('sport')">Sport swap</button>
-      <button class="b-sick" onclick="logPast('sick')">Sick day</button>
-      <button class="b-clear" onclick="clearPast()">Clear entry</button>
-      <button class="b-clear" onclick="closePast()">Cancel</button>
-    </div>
+    <div class="sub" id="pastMeta"></div>
+    <div class="exts" id="pastExts"></div>
+    <div class="opt primary" data-past="full">Did the session</div>
+    <div class="opt" data-past="emergency">Emergency 20</div>
+    <div class="opt" data-past="sport">Sport swap</div>
+    <div class="opt" data-past="sick">Sick day</div>
+    <div class="opt quiet" id="pastClear">Clear entry</div>
+    <div class="opt quiet" data-close="pastSheet">Cancel</div>
   </div>
 </div>
 
-<div class="modal-bg hidden" id="programModal">
-  <div class="modal wide">
-    <h3>Program</h3>
-    <p class="subtext">This is your whole training plan. Edit anything; it only affects you.</p>
+<div class="scrim hidden" id="programSheet">
+  <div class="sheet tall">
+    <h3>Your program</h3>
+    <p class="prose">This is the whole plan. Edit anything — it only affects you.</p>
     <div id="edBasics"></div>
     <div class="ed-sec"><h4>Extensions</h4>
-      <p class="subtext" style="margin-top:2px">Optional add-ons you can tick when logging a day.</p>
+      <div class="ed-hint">Optional add-ons you can tick when logging.</div>
       <div id="edExts"></div>
-      <button class="ed-add" onclick="edAddExt()">+ Add extension tier</button>
+      <button class="ed-add" id="edAddExtBtn">+ Add extension</button>
     </div>
-    <div class="ed-sec"><h4>Week schedule</h4>
-      <p class="subtext" style="margin-top:2px">Name each weekday. Reuse one name every day for a single routine.</p>
-      <div id="edDayTypes"></div>
-    </div>
-    <div class="ed-sec"><h4>Phases</h4>
-      <p class="subtext" style="margin-top:2px">Blocks that repeat through the season. One phase means no periodization.</p>
+    <div class="ed-sec"><h4 id="edPhaseHead">Phases</h4>
+      <div class="ed-hint" id="edPhaseHint"></div>
       <div id="edPhases"></div>
-      <button class="ed-add" onclick="edAddPhase()">+ Add phase</button>
+      <button class="ed-add" id="edAddPhaseBtn">+ Add phase</button>
     </div>
     <div class="ed-sec"><h4>Workouts</h4>
+      <div class="ed-hint">Tap any day to write it.</div>
       <div id="edWorkouts"></div>
     </div>
-    <p class="subtext" id="edError" style="color:var(--red)"></p>
-    <div class="btn-grid" style="margin-top:16px">
-      <button class="b-full" onclick="saveProgram()">Save program</button>
-      <button class="b-clear" style="grid-column:1 / -1" onclick="closeProgram()">Cancel</button>
-    </div>
+    <p class="err hidden" id="edError"></p>
+    <div class="opt primary" id="edSaveBtn">Save program</div>
+    <div class="opt quiet" data-close="programSheet">Cancel</div>
   </div>
 </div>
 
-<div class="modal-bg hidden" id="woModal">
-  <div class="modal wide">
+<div class="scrim hidden" id="woSheet">
+  <div class="sheet tall">
     <h3 id="woTitle">Workout</h3>
     <div id="woFields"></div>
-    <div class="btn-grid" style="margin-top:14px">
-      <button class="b-full" onclick="woSave()">Done</button>
-      <button class="b-clear" style="grid-column:1 / -1" onclick="woCancel()">Cancel</button>
-    </div>
+    <div class="opt primary" id="woSaveBtn">Done</div>
+    <div class="opt quiet" data-close="woSheet">Cancel</div>
   </div>
 </div>
 
 <div class="toast hidden" id="toast"></div>
 
 <script>
-// ============ PROGRAM ============
-// The program is a document, not code: public/programs/*.json seeds it and a
-// per-profile copy lives in KV. Everything below derives from `program`.
+// ============================================================
+// The program is a document, not code. public/programs/*.json seeds it,
+// a per-profile copy lives in KV, and everything below derives from it.
+// ============================================================
 let program = null;
+let entries = {};
+let BLOCKS = [];   // phase blocks, in day-number space
+let UNITS = [];    // what the season screen navigates by
+let selUnit = null, pastDate = null, pastNum = null, prevBadges = null;
 
-const TYPE_EMOJI = {Build:"\ud83c\udfd7\ufe0f",Miles:"\ud83c\udfc3",Linear:"\ud83d\udccf",Antidote:"\ud83e\uddd8",Engine:"\ud83d\udeb4",Lateral:"\u2194\ufe0f",Roam:"\ud83c\udf92"};
-const emojiFor = t => TYPE_EMOJI[t] || "\ud83d\udcaa";
-
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 const parseDate = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const monthLen = (y,m) => new Date(y, m+1, 0).getDate();
+
 const START = () => parseDate(program.startDate);
 const SEASON = () => program.seasonDays;
-const cycleWeeks = () => program.cycle.blocks.reduce((a,b)=>a+b.weeks, 0);
 const extList = () => program.extensions || [];
+const isMonths = () => (program.schedule && program.schedule.mode) === "calendar-months";
+const dayNumOf = d => Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - START())/86400000) + 1;
+const dateOfDay = n => addDays(START(), n-1);
+const todayNum = () => dayNumOf(new Date());
 
-// ============ GAME DATA ============
-const LEVELS = [
-  {xp:0,    name:"Walk-On"},
-  {xp:60,   name:"Practice Squad"},
-  {xp:150,  name:"Scout Team MVP"},
-  {xp:280,  name:"Third String"},
-  {xp:450,  name:"Backup QB"},
-  {xp:660,  name:"Game Manager"},
-  {xp:900,  name:"Starter"},
-  {xp:1200, name:"Team Captain"},
-  {xp:1550, name:"Franchise QB"},
-  {xp:1950, name:"Pro Bowl"},
-  {xp:2400, name:"All-Pro"},
-  {xp:2900, name:"MVP"},
-  {xp:3450, name:"Hall of Fame"}
-];
-const XP = {full:10, emergency:4, sport:8, sick:0, weekStreakBonus:10, badge:25};
-// Extension XP is per-program, not global.
-const extXp = id => (extList().find(e => e.id === id) || {}).xp || 0;
+// Entries pre-dating per-program extensions used fixed ext5/ext25 booleans.
+const entryExts = e => !e ? {} : (e.exts || {ext5: !!e.ext5, ext25: !!e.ext25});
+const anyExt = e => Object.values(entryExts(e)).some(Boolean);
 
-const BADGES = [
-  {id:"first_snap", ico:"🏈", nm:"First Snap", ds:"Log Day 1"},
-  {id:"opening_drive", ico:"🚀", nm:"Opening Drive", ds:"7-day streak"},
-  {id:"full_install", ico:"📖", nm:"Full Install", ds:"21-day streak"},
-  {id:"month_one", ico:"🗓️", nm:"Month One", ds:"30-day streak"},
-  {id:"century_club", ico:"💯", nm:"Century Club", ds:"100 days logged"},
-  {id:"midseason", ico:"⛳", nm:"Midseason Form", ds:"183 days logged"},
-  {id:"playoff_run", ico:"❄️", nm:"Playoff Run", ds:"300 days logged"},
-  {id:"hof_season", ico:"🏆", nm:"The Season", ds:"Every day logged"},
-  {id:"comeback_kid", ico:"😤", nm:"Comeback Kid", ds:"Log the day after a miss"},
-  {id:"midnight", ico:"🌙", nm:"Midnight Special", ds:"Log between 11pm-12am"},
-  {id:"dawn_patrol", ico:"🌅", nm:"Dawn Patrol", ds:"Log before 6:30am"},
-  {id:"overtime", ico:"⏱️", nm:"Overtime Junkie", ds:"25 extensions"},
-  {id:"perfect_phase", ico:"💎", nm:"Perfect Phase", ds:"A full phase block, zero misses"},
-  {id:"iron_month", ico:"🛡️", nm:"Iron Month", ds:"A calendar month, zero misses"},
-  {id:"road_warrior", ico:"✈️", nm:"Road Warrior", ds:"10 sport swaps"},
-  {id:"break_glass", ico:"🧯", nm:"Break Glass", ds:"First emergency used"}
-];
-
-// ============ STATE ============
-let entries = {};
-let pastDate = null;
-let prevLevel = null, prevBadges = null;
-
-// Entries logged before programs existed used fixed ext5/ext25 booleans;
-// everything since uses an open-ended {id: true} map.
-function entryExts(e){
-  if (!e) return {};
-  const out = {};
-  if (e.exts && typeof e.exts === "object") for (const [k,v] of Object.entries(e.exts)) if (v) out[k] = true;
-  if (e.ext5 === true) out.ext5 = true;
-  if (e.ext25 === true) out.ext25 = true;
+// ---------- the season, cut into blocks ----------
+function buildBlocks(){
+  const start = START(), total = SEASON(), out = [];
+  if (isMonths()){
+    let n = 1;
+    for (let i = 0; i < program.months.length && n <= total; i++){
+      const y = start.getFullYear(), m = start.getMonth() + i;
+      const firstDom = i === 0 ? start.getDate() : 1;
+      const len = Math.min(monthLen(y, m) - firstDom + 1, total - n + 1);
+      out.push({phase:program.months[i], start:n, end:n+len-1, len, date:new Date(y, m, firstDom)});
+      n += len;
+    }
+  } else {
+    const blocks = program.cycle.blocks;
+    let n = 1, i = 0;
+    while (n <= total && out.length < 260){
+      const b = blocks[i % blocks.length];
+      const len = Math.min(b.weeks * 7, total - n + 1);
+      out.push({phase:b.phase, start:n, end:n+len-1, len, date:dateOfDay(n)});
+      n += len; i++;
+    }
+  }
   return out;
 }
 
-const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
-const dayNumOf = d => Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - START())/86400000) + 1;
-const dateOfDay = n => addDays(START(), n-1);
-
-// Which block of the repeating cycle a given within-cycle week falls in.
-// A one-block cycle collapses to "always this phase", which is how a simple
-// program (single routine, no periodization) works without special-casing.
-function blockForCycleWeek(cw){
-  let acc = 0;
-  for (const b of program.cycle.blocks){
-    acc += b.weeks;
-    if (cw <= acc) return b;
+// Individual blocks are the natural unit, until there are too many to
+// show as bars — then fall back to calendar months.
+function buildUnits(){
+  if (BLOCKS.length <= 18){
+    return BLOCKS.map(b => {
+      const ph = program.phases[b.phase] || {};
+      return Object.assign({}, b, {
+        letter: ph.letter || String(b.phase || "?").trim().charAt(0).toUpperCase(),
+        label: ph.label || b.phase,
+        blockIndex: BLOCKS.indexOf(b)
+      });
+    });
   }
-  return program.cycle.blocks[program.cycle.blocks.length-1];
-}
-
-function phaseOf(dayNum){
-  const totalWeeks = Math.ceil(SEASON()/7);
-  const w = Math.min(Math.floor((dayNum-1)/7)+1, totalWeeks);
-  const cw = ((w-1) % cycleWeeks()) + 1;
-  const cycle = Math.floor((w-1)/cycleWeeks())+1;
-  const cruise = (program.cycle.cruiseWeeks || []).includes(cw);
-  return {week:w, cycle, cw, phase: blockForCycleWeek(cw).phase, cruise};
-}
-
-function workoutFor(dayNum, date){
-  const p = phaseOf(dayNum);
-  const type = program.dayTypes[String(date.getDay())];
-  const ph = program.phases[p.phase] || {workouts:{}};
-  const wo = ph.workouts[type] || ph.workouts["*"] || {main:""};
-  return {p, type, wo, tempo: ph.tempo || ""};
-}
-
-// Day ranges of each phase block across the season, for the Perfect Phase badge.
-function phaseBlockRanges(){
-  const ranges = [];
-  const totalWeeks = Math.ceil(SEASON()/7);
-  let w = 1;
-  while (w <= totalWeeks){
-    const cw = ((w-1) % cycleWeeks()) + 1;
-    const b = blockForCycleWeek(cw);
-    let acc = 0, blockStartCw = 1;
-    for (const x of program.cycle.blocks){ if (x === b){ blockStartCw = acc+1; break; } acc += x.weeks; }
-    const startW = w - (cw - blockStartCw);
-    const endW = startW + b.weeks - 1;
-    ranges.push({startDay:(startW-1)*7+1, endDay: Math.min(endW*7, SEASON())});
-    w = endW + 1;
+  const start = START(), total = SEASON(), out = [];
+  let n = 1;
+  for (let i = 0; n <= total && i < 200; i++){
+    const y = start.getFullYear(), m = start.getMonth() + i;
+    const firstDom = i === 0 ? start.getDate() : 1;
+    const len = Math.min(monthLen(y, m) - firstDom + 1, total - n + 1);
+    const d0 = new Date(y, m, firstDom);
+    out.push({
+      start:n, end:n+len-1, len, date:d0, phase:null, blockIndex:null,
+      letter:d0.toLocaleDateString("en-US",{month:"narrow"}),
+      label:d0.toLocaleDateString("en-US",{month:"long", year:"numeric"})
+    });
+    n += len;
   }
-  return ranges;
+  return out;
 }
 
-// ============ SCORING ============
+const blockIndexOf = n => {
+  for (let i = 0; i < BLOCKS.length; i++) if (n >= BLOCKS[i].start && n <= BLOCKS[i].end) return i;
+  return -1;
+};
+const unitIndexOf = n => {
+  for (let i = 0; i < UNITS.length; i++) if (n >= UNITS[i].start && n <= UNITS[i].end) return i;
+  return -1;
+};
+
+// ---------- the four phases inside a block ----------
+const DEFAULT_STAGE_LABELS = {baseline:"Baseline", build:"Build", cruise:"Cruise week", retest:"Retest"};
+function stageOf(n, bi){
+  if (!program.skeleton || bi < 0) return "build";
+  const b = BLOCKS[bi], cd = program.skeleton.cruiseDays;
+  if (b.len < 3) return "build";
+  if (n === b.start) return "baseline";
+  if (n === b.end) return "retest";
+  if (cd > 0 && n >= b.end - cd) return "cruise";
+  return "build";
+}
+const stageLabels = bi => Object.assign({}, DEFAULT_STAGE_LABELS,
+  (program.overrides && program.overrides[String(bi)] && program.overrides[String(bi)].stageLabels) || {});
+
+// Prose falls back to steps by splitting on the arrow the playbooks use.
+function splitMain(main){
+  const t = String(main || "").trim();
+  if (!t) return [[null, "Nothing written for this day yet."]];
+  return t.split(/\s*→\s*/).map(s => s.trim()).filter(Boolean).map(s => [null, s]);
+}
+
+function workoutFor(n){
+  const bi = blockIndexOf(n);
+  if (bi < 0) return null;
+  const b = BLOCKS[bi];
+  const ph = program.phases[b.phase] || {workouts:{}};
+  const date = dateOfDay(n);
+  const stage = stageOf(n, bi);
+  const labels = stageLabels(bi);
+  const ov = (program.overrides || {})[String(bi)] || {};
+
+  const od = ov.days && ov.days[String(date.getDate())];
+  if (od) return {b, bi, ph, stage, labels, name:od.name, steps:od.steps,
+                  note: od.tip || ov.note || "", office:od.office};
+
+  if (stage === "baseline" || stage === "retest"){
+    const sk = program.skeleton || {};
+    const name = stage === "baseline"
+      ? (sk.baselineName || labels.baseline)
+      : (labels.retest !== DEFAULT_STAGE_LABELS.retest ? labels.retest : (sk.retestName || labels.retest));
+    return {b, bi, ph, stage, labels, name,
+            steps: ph.test || splitMain(ph.tempo),
+            note: stage === "baseline"
+              ? "The battery is today's session. Write every number down."
+              : "Same battery as the first. This is where the wow gets numbers behind it."};
+  }
+
+  const dt = ph.dayTypes || program.dayTypes;
+  const key = ph.workouts["*"] ? "*" : dt[String(date.getDay())];
+  const w = ph.workouts[key] || {main:""};
+  const bits = [];
+  if (w.office) bits.push("Office day — shoes only, no garage required.");
+  if (w.tip) bits.push(w.tip);
+  if (stage === "cruise") bits.push(`${labels.cruise}: same work, RPE capped at 6, no extensions.`);
+  return {b, bi, ph, stage, labels, w, key,
+          name: key === "*" ? (ph.label || b.phase) : key,
+          steps: w.steps || splitMain(w.main),
+          pick: !!w.pick, office: w.office, note: bits.join(" ")};
+}
+
+// ============================================================
+// BADGES — program vocabulary, no ranks
+// ============================================================
+const BADGES = [
+  {id:"day_one",      ico:"💡", nm:"Day One",       ds:"Log day 1"},
+  {id:"first_week",   ico:"📅", nm:"First Week",    ds:"7-day streak"},
+  {id:"three_weeks",  ico:"🔁", nm:"Three Weeks",   ds:"21-day streak"},
+  {id:"full_month",   ico:"🗓️", nm:"Full Month",    ds:"30-day streak"},
+  {id:"hundred",      ico:"💯", nm:"Hundred",       ds:"100 days logged"},
+  {id:"halfway",      ico:"⏳", nm:"Halfway",       ds:"Half the season logged"},
+  {id:"three_hundred",ico:"🌗", nm:"Three Hundred", ds:"300 days logged"},
+  {id:"the_season",   ico:"🏆", nm:"The Season",    ds:"Every day logged"},
+  {id:"back_on",      ico:"🔦", nm:"Back On",       ds:"Log the day after a miss"},
+  {id:"eleven_fifty", ico:"🌙", nm:"11:58",         ds:"Logged between 11pm and midnight"},
+  {id:"before_six",   ico:"🌅", nm:"Before Six",    ds:"Logged before 6:30am"},
+  {id:"extended",     ico:"➕", nm:"Extended",      ds:"25 extensions"},
+  {id:"perfect_block",ico:"💎", nm:"Perfect Month", ds:"A whole month, zero misses"},
+  {id:"test_sweep",   ico:"📋", nm:"Test Sweep",    ds:"Both test days in six months", needs:"skeleton"},
+  {id:"court_time",   ico:"🎾", nm:"Court Time",    ds:"10 sport swaps"},
+  {id:"break_glass",  ico:"🧯", nm:"Break Glass",   ds:"First Emergency 20"}
+];
+function liveBadges(){
+  const unitWord = isMonths() ? "month" : "block";
+  return BADGES.filter(b => b.needs !== "skeleton" || program.skeleton).map(b =>
+    b.id === "perfect_block" || b.id === "test_sweep"
+      ? Object.assign({}, b, {
+          nm: b.nm.replace(/Month/, unitWord === "month" ? "Month" : "Block"),
+          ds: b.ds.replace(/month/g, unitWord)
+        })
+      : b);
+}
+
+// ============================================================
+// SCORING
+// ============================================================
 function computeGame(){
-  const today = new Date(); const todayNum = dayNumOf(today);
-  let xp = 0, logged = 0, extCount = 0, sportCount = 0, emergCount = 0;
-  const lastDay = Math.min(todayNum, SEASON());
-  const status = {}; // dayNum -> entry or null(miss) for past days
-  for (let n=1; n<=lastDay; n++){
+  const tn = todayNum(), season = SEASON();
+  const lastDay = Math.min(Math.max(tn, 0), season);
+  let logged = 0, extCount = 0, sportCount = 0, emergCount = 0;
+  const status = {};
+  for (let n = 1; n <= lastDay; n++){
     const e = entries[fmt(dateOfDay(n))];
     status[n] = e || null;
     if (e){
       logged++;
-      xp += XP[e.status] || 0;
-      for (const id of Object.keys(entryExts(e))){ xp += extXp(id); extCount++; }
-      if (e.status==="sport") sportCount++;
-      if (e.status==="emergency") emergCount++;
+      extCount += Object.values(entryExts(e)).filter(Boolean).length;
+      if (e.status === "sport") sportCount++;
+      if (e.status === "emergency") emergCount++;
     }
   }
-  // streak: consecutive logged days ending today (or yesterday if today unlogged)
-  let streak = 0, n = todayNum;
-  if (n>=1 && n<=SEASON() && !status[n]) n--;
-  while (n>=1 && status[n]){ streak++; n--; }
-  xp += Math.floor(streak/7) * XP.weekStreakBonus;
 
-  // badges
+  let streak = 0, n = tn;
+  if (n >= 1 && n <= season && !status[n]) n--;
+  while (n >= 1 && status[n]){ streak++; n--; }
+
+  let longest = 0, run = 0;
+  for (let k = 1; k <= lastDay; k++){ if (status[k]){ run++; if (run > longest) longest = run; } else run = 0; }
+
+  const missed = [];
+  for (let k = 1; k < tn && k <= season; k++) if (!status[k]) missed.push(k);
+
   const won = new Set();
   const has = id => won.add(id);
-  if (status[1]) has("first_snap");
-  if (streak>=7) has("opening_drive");
-  if (streak>=21) has("full_install");
-  if (streak>=30) has("month_one");
-  if (logged>=100) has("century_club");
-  if (logged>=183) has("midseason");
-  if (logged>=300) has("playoff_run");
-  if (logged>=SEASON()) has("hof_season");
-  if (extCount>=25) has("overtime");
-  if (sportCount>=10) has("road_warrior");
-  if (emergCount>=1) has("break_glass");
-  for (let k=2; k<=lastDay; k++){ if (status[k] && !status[k-1]) { has("comeback_kid"); break; } }
+  if (status[1]) has("day_one");
+  if (streak >= 7) has("first_week");
+  if (streak >= 21) has("three_weeks");
+  if (streak >= 30) has("full_month");
+  if (logged >= 100) has("hundred");
+  if (logged >= Math.ceil(season/2)) has("halfway");
+  if (logged >= 300) has("three_hundred");
+  if (logged >= season) has("the_season");
+  if (extCount >= 25) has("extended");
+  if (sportCount >= 10) has("court_time");
+  if (emergCount >= 1) has("break_glass");
+  for (let k = 2; k <= lastDay; k++){ if (status[k] && !status[k-1]){ has("back_on"); break; } }
   for (const key in entries){
     const t = new Date(entries[key].loggedAt);
     if (!isNaN(t)){
-      if (t.getHours()===23) has("midnight");
-      if (t.getHours()<6 || (t.getHours()===6 && t.getMinutes()<30)) has("dawn_patrol");
+      if (t.getHours() === 23) has("eleven_fifty");
+      if (t.getHours() < 6 || (t.getHours() === 6 && t.getMinutes() < 30)) has("before_six");
     }
   }
-  // perfect phase: any single phase block of the cycle fully logged
-  for (const r of phaseBlockRanges()){
-    if (r.endDay > lastDay) break;
+  for (const u of UNITS){
+    if (u.end > lastDay) break;
     let ok = true;
-    for (let k=r.startDay;k<=r.endDay;k++) if (!status[k]){ ok=false; break; }
-    if (ok){ has("perfect_phase"); break; }
+    for (let k = u.start; k <= u.end; k++) if (!status[k]){ ok = false; break; }
+    if (ok){ has("perfect_block"); break; }
   }
-  // iron month: any full calendar month within the year fully logged
-  const months = {};
-  for (let k=1;k<=SEASON();k++){ const d=dateOfDay(k); const mk=`${d.getFullYear()}-${d.getMonth()}`; (months[mk]=months[mk]||[]).push(k); }
-  for (const mk in months){
-    const days = months[mk];
-    if (days[days.length-1] <= lastDay && days.length>=28){
-      if (days.every(k=>status[k])) { has("iron_month"); break; }
-    }
+  if (program.skeleton){
+    let sweeps = 0;
+    for (const b of BLOCKS) if (b.end <= lastDay && status[b.start] && status[b.end]) sweeps++;
+    if (sweeps >= 6) has("test_sweep");
   }
-  xp += won.size * XP.badge;
 
-  let li = 0;
-  for (let i=0;i<LEVELS.length;i++) if (xp>=LEVELS[i].xp) li = i;
-  return {xp, streak, logged, level:li, won, status, todayNum, lastDay};
+  return {streak, longest, missed, logged, extCount, won, status, todayNum:tn, lastDay, season};
 }
 
-// ============ RENDER ============
+// ============================================================
+// THE BULB — tungsten inertia, 700ms up / 950ms decay
+// ============================================================
+const mix = (a,b,t) => a.map((v,i) => Math.round(v + (b[i]-v)*t));
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+const Bulb = {
+  heat:0, holding:0, done:false, locked:true, raf:0, holdStart:0, releaseAt:0, releaseHeat:0,
+  onComplete:null,
+
+  paint(){
+    const h = this.heat, e = h*h*(3-2*h);
+    const core  = rgb(mix([74,58,30],  [255,246,224], e));
+    const mid   = rgb(mix([42,33,19],  [255,226,168], e));
+    const edge  = rgb(mix([25,21,18],  [246,200,106], e));
+    const rim   = rgb(mix([33,29,24],  [255,220,160], e));
+    const outer = rgb(mix([18,16,17],  [217,159,54],  e));
+    const b = $("bulb");
+    b.style.background = `radial-gradient(75% 125% at 50% 58%, ${core} 0%, ${mid} 32%, ${edge} 62%, ${outer} 100%)`;
+    b.style.boxShadow =
+      `inset 0 2px ${2+8*e}px rgba(255,255,255,${0.18+0.67*e}), ` +
+      `inset 0 -10px 24px -12px rgba(0,0,0,${0.8-0.3*e}), ` +
+      `0 0 0 1px ${rim}, ` +
+      `0 0 ${22+46*e}px ${-10+12*e}px rgba(255,190,90,${0.25+0.4*e}), ` +
+      `0 0 ${40+120*e}px ${18*e}px rgba(255,175,70,${0.42*e})`;
+    b.style.transform = `scale(${1 - 0.008*(this.holding?1:0)})`;
+
+    const f = $("filament");
+    f.style.height = `${2+e}px`;
+    f.style.background = rgb(mix([184,134,47],[255,253,245], e));
+    f.style.boxShadow = `0 0 ${10+10*e}px ${2+4*e}px rgba(255,${Math.round(200+50*e)},${Math.round(60+165*e)},${0.45+0.5*e})`;
+
+    $("bulbT").style.color = rgb(mix([216,195,154],[106,68,7], e));
+    $("bulbT").style.fontWeight = e > 0.5 ? 600 : 500;
+    $("bulbS").style.color = rgb(mix([141,124,94],[138,92,16], e));
+    $("glow").style.background =
+      `radial-gradient(120% 70% at 50% 88%, rgba(255,190,90,${0.16*e}) 0%, transparent 70%)`;
+  },
+
+  tick(){
+    this.raf = 0;
+    const now = performance.now();
+    this.heat = this.holding
+      ? Math.min(1, (now - this.holdStart) / 700)
+      : Math.max(0, this.releaseHeat - (now - this.releaseAt) / 950);
+    if (this.holding && this.heat >= 1 && !this.done){
+      this.done = true; this.holding = 0;
+      if (navigator.vibrate) navigator.vibrate([8,40,18]);
+      if (this.onComplete) this.onComplete();
+    }
+    this.paint();
+    if (!this.done) $("bulbS").textContent = this.holding ? "KEEP HOLDING" : "HOLD TO LOG";
+    const settled = this.done ? this.heat >= 1 : (!this.holding && this.heat <= 0);
+    if (!settled) this.loop();
+  },
+  loop(){ if (!this.raf) this.raf = requestAnimationFrame(() => this.tick()); },
+  start(){
+    if (this.locked || this.done) return;
+    this.holdStart = performance.now() - this.heat * 700;
+    this.holding = 1; this.loop();
+  },
+  end(){
+    if (this.locked || this.done || !this.holding) return;
+    this.releaseAt = performance.now();
+    this.releaseHeat = this.heat;
+    this.holding = 0; this.loop();
+  },
+  setLit(on){
+    if (this.raf){ cancelAnimationFrame(this.raf); this.raf = 0; }
+    this.done = on; this.holding = 0; this.heat = on ? 1 : 0;
+    this.paint();
+  }
+};
+
+// ============================================================
+// RENDER
+// ============================================================
+function updateFade(){
+  const el = $("todayBody");
+  el.classList.toggle("more", el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+}
+
+function renderSteps(el, steps, pick){
+  el.innerHTML = (pick ? `<div class="pickhead">Pick one</div>` : "")
+    + (steps || []).map(([mk, tx]) =>
+        `<div class="step"><span class="mk">${mk === null || mk === undefined ? "·" : esc(mk)}</span>` +
+        `<span class="tx">${esc(tx)}</span></div>`).join("");
+}
+
 function render(celebrate){
   const g = computeGame();
-  const lvl = LEVELS[g.level];
-  const next = LEVELS[g.level+1];
-  document.getElementById("levelChip").textContent = `Lv ${g.level+1} · ${lvl.name}`;
-  const pct = next ? Math.min(100, ((g.xp-lvl.xp)/(next.xp-lvl.xp))*100) : 100;
-  document.getElementById("xpFill").style.width = pct+"%";
-  document.getElementById("xpNow").textContent = `${g.xp} XP`;
-  document.getElementById("xpNext").textContent = next ? `${next.xp-g.xp} to ${next.name}` : "MAX LEVEL 🏆";
-  document.getElementById("streakNum").textContent = g.streak;
-  document.getElementById("totalDone").textContent = g.logged;
+  if (selUnit === null || selUnit >= UNITS.length){
+    const i = unitIndexOf(Math.min(Math.max(g.todayNum,1), g.season));
+    selUnit = i < 0 ? 0 : i;
+  }
+  renderToday(g);
+  renderSeason(g);
+  renderRecord(g);
+  if (celebrate && prevBadges !== null){
+    for (const b of liveBadges()) if (g.won.has(b.id) && !prevBadges.has(b.id)){ toast(`${b.ico} ${b.nm}`, true); break; }
+  }
+  prevBadges = g.won;
+}
+
+// ---------- today ----------
+function renderToday(g){
+  const tn = g.todayNum;
+  const inSeason = tn >= 1 && tn <= g.season;
+  const bi = inSeason ? blockIndexOf(tn) : (tn < 1 ? -1 : BLOCKS.length);
+
+  $("band").innerHTML = BLOCKS.map((b,i) => {
+    const cls = i === bi ? "seg-cur" : (i < bi ? "seg-past" : "seg-next");
+    return `<div class="${cls}" style="flex:${b.len}"></div>`;
+  }).join("");
+
+  const ext = extList();
+  if (!inSeason){
+    $("todayBody").classList.add("hidden");
+    $("extRow").classList.add("hidden");
+    $("bulb").classList.add("off");
+    $("offseason").classList.remove("hidden");
+    Bulb.locked = true;
+    Bulb.setLit(tn > g.season);
+    if (tn < 1){
+      const pre = program.preseason;
+      let preDay = null;
+      if (pre && pre.startDate){
+        preDay = Math.floor((new Date().setHours(0,0,0,0) - parseDate(pre.startDate))/86400000) + 1;
+        if (preDay < 1 || preDay > (pre.days || 0)) preDay = null;
+      }
+      $("monthLbl").textContent = preDay ? `PRESEASON · DAY ${preDay} OF ${pre.days}` : "PRESEASON";
+      $("dowLbl").textContent = START().toLocaleDateString("en-US",{month:"short", day:"numeric"});
+      $("offTitle").textContent = preDay ? "Foundation on-ramp."
+        : `${program.name} opens ${START().toLocaleDateString("en-US",{month:"long", day:"numeric", year:"numeric"})}.`;
+      $("offBody").textContent = preDay ? pre.note
+        : `${1-tn} day${1-tn===1?"":"s"} out. Nothing to log yet.`;
+      $("stakes").textContent = `${1-tn} DAY${1-tn===1?"":"S"} UNTIL DAY 1`;
+      $("bulbT").textContent = "Done";
+      $("bulbS").textContent = "NOT YET";
+    } else {
+      $("monthLbl").textContent = "SEASON COMPLETE";
+      $("dowLbl").textContent = `${g.season} OF ${g.season}`;
+      $("offTitle").textContent = "That's the season.";
+      $("offBody").textContent = "Take a week off and decide what the next one looks like.";
+      $("stakes").textContent = `${g.logged} DAYS LIT · LONGEST RUN ${g.longest}`;
+      $("bulbT").textContent = "Done";
+      $("bulbS").textContent = "SEASON CLOSED";
+    }
+    $("seasonLink").textContent = `↑ ${g.streak} UNBROKEN · THE SEASON`;
+    $("undoLink").classList.add("hidden");
+    return;
+  }
+
+  $("offseason").classList.add("hidden");
+  $("todayBody").classList.remove("hidden");
+  $("extRow").classList.remove("hidden");
+  $("bulb").classList.remove("off");
 
   const today = new Date();
-  const tn = dayNumOf(today);
-  document.getElementById("dayNum").textContent = (tn>=1 && tn<=SEASON()) ? tn : (tn<1 ? `T-${1-tn}` : "DONE");
-  document.getElementById("dayDenom").textContent = `day / ${SEASON()}`;
-  renderToday(today, tn, g);
-  renderHeatmap(g);
-  renderBadges(g);
-
-  if (celebrate){
-    if (prevLevel!==null && g.level>prevLevel) toast(`LEVEL UP! You are now ${LEVELS[g.level].name} 🎉`, true);
-    else if (prevBadges!==null){
-      for (const b of BADGES) if (g.won.has(b.id) && !prevBadges.has(b.id)) { toast(`${b.ico} Badge earned: ${b.nm}!`, true); break; }
-    }
-  }
-  prevLevel = g.level; prevBadges = g.won;
-}
-
-const mins = () => program.baseMinutes;
-const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-function extToggleHtml(prefix, active){
-  if (!extList().length) return "";
-  return `<div class="toggles">` + extList().map(x =>
-    `<div class="tog${active && active[x.id] ? " on" : ""}" data-ext="${esc(x.id)}" id="${prefix}${esc(x.id)}"
-      onclick="this.classList.toggle('on')">${esc(x.label)} EXT</div>`).join("") + `</div>`;
-}
-const readExtToggles = prefix => Object.fromEntries(extList()
-  .map(x => [x.id, !!document.getElementById(prefix+x.id)?.classList.contains("on")])
-  .filter(([,on]) => on));
-
-function renderToday(today, tn, g){
-  const card = document.getElementById("todayCard");
-  if (tn < 1){
-    const d = START().toLocaleDateString("en-US",{month:"long", day:"numeric", year:"numeric"});
-    card.innerHTML = `<h2>Season starts ${d}</h2><p class="daymeta">${1-tn} day(s) to Day 1. Rest up.</p>`;
-    return;
-  }
-  if (tn > SEASON()){
-    card.innerHTML = `<div class="done-banner"><div class="big">🏆</div><h2>Season complete.</h2><p>${SEASON()} days. Start the next season whenever you're ready.</p></div>`;
-    return;
-  }
-  const {p, type, wo, tempo} = workoutFor(tn, today);
+  const w = workoutFor(tn);
   const e = entries[fmt(today)];
-  const dateStr = today.toLocaleDateString("en-US",{weekday:"long", month:"long", day:"numeric"});
-  const multiPhase = program.cycle.blocks.length > 1;
-  const extLines = extList()
-    .filter(x => wo[x.id])
-    .map(x => `<b>${esc(x.label)}:</b> ${esc(wo[x.id])}`).join("<br>");
-  let html = `
-    <div class="today-head"><h2>${emojiFor(type)} ${esc(type)}</h2>
-    ${multiPhase ? `<span class="phase-tag">${esc(p.phase)}${p.cruise ? " · CRUISE" : ""} · C${p.cycle}</span>` : ""}</div>
-    <div class="daymeta">Day ${tn} · ${dateStr} · Week ${p.week}</div>
-    <details ${e ? "" : "open"}><summary>Today's ${mins()}</summary>
-      <div class="wo-block">
-        ${tempo ? `<b>${esc(tempo)}</b><br>` : ""}${esc(wo.main) || "<i>Nothing written for this day yet. Tap Program to fill it in.</i>"}
-        ${extLines ? `<div class="ext">${extLines}</div>` : ""}
-        ${p.cruise ? '<div class="ext"><b>Cruise week:</b> RPE cap 6, skip extensions.</div>' : ""}
-      </div>
-    </details>`;
-  if (e){
-    const labels = {full:"Full workout", emergency:`Emergency ${mins()}`, sport:"Sport swap", sick:"Sick day"};
-    const on = entryExts(e);
-    const exts = extList().filter(x => on[x.id]).map(x => x.label).join(" ");
-    html += `<div class="done-banner"><div class="big">${e.status==="sick"?"🤒":"✅"}</div>
-      <p><b>${labels[e.status]}${exts?" "+esc(exts):""}</b> logged. Streak secured. See you tomorrow.</p></div>
-      <div class="btn-grid"><button class="b-clear" onclick="clearDay('${fmt(today)}')">Undo today</button></div>`;
+  const on = entryExts(e);
+
+  $("monthLbl").textContent = w.ph.label || w.b.phase || program.name;
+  const shortTag = w.stage === "baseline" ? "Test"
+                 : w.stage === "retest"   ? (w.labels.retest === DEFAULT_STAGE_LABELS.retest ? "Retest" : w.labels.retest)
+                 : w.name;
+  $("dowLbl").textContent = `${today.toLocaleDateString("en-US",{weekday:"short"})} · ${shortTag}`;
+  $("tTitle").textContent = w.name;
+  renderSteps($("tSteps"), w.steps, w.pick);
+  $("tNote").textContent = w.note;
+  $("tNote").classList.toggle("hidden", !w.note);
+  requestAnimationFrame(updateFade);
+
+  // stakes — the last thing read before the thumb lands
+  const b = w.b, left = b.end - tn + 1, next = BLOCKS[w.bi+1];
+  const nextName = next ? (program.phases[next.phase] || {}).phase || next.phase : null;
+  let stakes;
+  if (w.stage === "baseline")    stakes = `${w.name.toUpperCase()} · WRITE THE NUMBERS DOWN`;
+  else if (w.stage === "retest") stakes = `${w.name.toUpperCase()} · THE REPORT CARD`;
+  else if (w.stage === "cruise") stakes = `${w.labels.cruise.toUpperCase()} · ${b.end - tn} TO ${w.labels.retest.toUpperCase()}`;
+  else if (program.skeleton && program.skeleton.cruiseDays > 0){
+    const toCruise = (b.end - program.skeleton.cruiseDays) - tn;
+    stakes = toCruise <= 10 && toCruise > 0
+      ? `${toCruise} DAY${toCruise===1?"":"S"} TO ${w.labels.cruise.toUpperCase()}`
+      : `${left} DAYS LEFT IN ${String(b.phase).toUpperCase()}${nextName ? " → " + String(nextName).toUpperCase() : ""}`;
   } else {
-    html += extToggleHtml("tog") + `
-      <div class="btn-grid">
-        <button class="b-full" onclick="logToday('full')">✅ DID THE ${mins()}</button>
-        <button class="b-emerg" onclick="logToday('emergency')">🧯 Emergency ${mins()}</button>
-        <button class="b-sport" onclick="logToday('sport')">🏓 Sport swap</button>
-        <button class="b-sick" style="grid-column:1 / -1" onclick="logToday('sick')">🤒 Sick day</button>
-      </div>`;
+    stakes = `${left} DAYS LEFT IN ${String(b.phase).toUpperCase()}${nextName ? " → " + String(nextName).toUpperCase() : ""}`;
   }
-  card.innerHTML = html;
+  $("stakes").textContent = stakes;
+
+  // extensions, as the program defines them
+  $("extRow").innerHTML = ext.map(x => {
+    const avail = !!(w.w && w.w[x.id]);
+    return `<div class="ext ${on[x.id] ? "on" : ""} ${avail ? "" : "disabled"}" data-ext="${esc(x.id)}">${esc(x.label)}</div>`;
+  }).join("") + `<div class="ext" id="swapBtn">swap</div>`;
+
+  const labels = {full:"Done", emergency:"Emergency 20", sport:"Sport swap", sick:"Sick day"};
+  if (e){
+    Bulb.locked = true;
+    Bulb.setLit(true);
+    $("bulbT").textContent = labels[e.status] || "Done";
+    $("bulbS").textContent = `DAY ${tn} LOGGED`;
+    $("undoLink").classList.remove("hidden");
+  } else {
+    Bulb.locked = false;
+    if (Bulb.done) Bulb.setLit(false);
+    $("bulbT").textContent = "Done";
+    $("bulbS").textContent = "HOLD TO LOG";
+    $("undoLink").classList.add("hidden");
+  }
+  $("seasonLink").textContent = `↑ ${g.streak} UNBROKEN · THE SEASON`;
 }
 
-function renderHeatmap(g){
-  const hm = document.getElementById("heatmap");
-  hm.innerHTML = "";
-  for (let n=1;n<=SEASON();n++){
-    const d = dateOfDay(n);
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    const e = entries[fmt(d)];
-    if (n <= g.lastDay){
-      if (e){
-        if (e.status==="full" && Object.keys(entryExts(e)).length) cell.classList.add("ext");
-        else cell.classList.add(e.status==="full"?"full":e.status);
-      } else if (n < g.todayNum) cell.classList.add("miss");
-      cell.classList.add("past");
-      cell.onclick = () => openPast(d, n);
-    }
-    if (n === g.todayNum) cell.classList.add("today");
-    cell.title = `Day ${n} · ${fmt(d)}`;
-    hm.appendChild(cell);
-  }
-  const t = document.querySelector(".cell.today");
-  if (t) t.scrollIntoView({inline:"center", block:"nearest"});
-}
+// ---------- the season ----------
+function renderSeason(g){
+  const last = Math.max(0, Math.min(g.todayNum, g.season));
+  const season = g.season;
 
-function renderBadges(g){
-  const el = document.getElementById("badges");
-  el.innerHTML = BADGES.map(b =>
-    `<div class="badge ${g.won.has(b.id)?"won":""}"><div class="ico">${b.ico}</div><div class="nm">${b.nm}</div><div class="ds">${b.ds}</div></div>`
+  const tick = deg => `repeating-conic-gradient(from -${deg/2}deg, COLOR 0deg ${deg*0.6}deg, transparent ${deg*0.6}deg ${deg}deg)`;
+  const per = 360 / season;
+  $("ticksBase").style.background = tick(per).replace("COLOR", "#262626");
+  $("ticksLit").style.background = tick(per).replace("COLOR", "var(--gold-lo)");
+  $("ticksLit").style.filter = "drop-shadow(0 0 3px rgba(201,146,47,0.5))";
+
+  const deg = (last/season)*360;
+  const clip = `conic-gradient(from 0deg, #000 0deg ${deg}deg, transparent ${deg}deg 360deg)`;
+  $("litClip").style.webkitMaskImage = clip;
+  $("litClip").style.maskImage = clip;
+
+  const marks = UNITS.map((u,i) => ({
+    d:u.start, w: i===selUnit ? 3 : 2, h:26, c: i===selUnit ? "var(--gold)" : "#4a4a4a"
+  })).concat(g.missed.map(d => ({d, w:2, h:20, c:"var(--red)"})));
+  $("ringMarks").innerHTML = marks.map(m =>
+    `<div class="mark" style="width:${m.w}px;height:${m.h}px;margin-top:${-m.h/2}px;background:${m.c};` +
+    `transform:rotate(${((m.d-1)/season)*360}deg) translateY(calc(var(--rs) * -0.45))"></div>`
   ).join("");
+
+  $("litNum").textContent = g.logged;
+  $("litCap").textContent = `DAYS LIT OF ${season}`;
+  $("streakLine").textContent = `${g.streak} UNBROKEN`;
+
+  $("bars").innerHTML = UNITS.map((u,i) => {
+    const done = Math.max(0, Math.min(u.len, last - u.start + 1));
+    let lit = 0;
+    for (let k = 0; k < done; k++) if (g.status[u.start+k]) lit++;
+    return `<div class="bar ${i===selUnit?"cur":""}" data-unit="${i}">
+      <div class="bar-well"><div class="bar-fill" style="height:${Math.round((lit/u.len)*100)}%"></div></div>
+      <div class="bar-lbl">${esc(u.letter)}</div></div>`;
+  }).join("");
+
+  const u = UNITS[selUnit];
+  const ph = u.phase ? (program.phases[u.phase] || {}) : {};
+  let lit = 0;
+  for (let k = u.start; k <= u.end && k <= last; k++) if (g.status[k]) lit++;
+  $("monthTitle").textContent = u.label;
+  $("monthCount").textContent = u.start > last ? "AHEAD" : `${lit} OF ${u.len} LIT`;
+  $("monthNote").textContent = ph.job || "";
+  $("monthNote").classList.toggle("hidden", !ph.job);
+  $("monthRules").textContent = ph.rules || ph.tempo || "";
+  $("monthRules").classList.toggle("hidden", !(ph.rules || ph.tempo));
+
+  // the four phases, sized to this block
+  const bi = u.blockIndex;
+  const showSkel = program.skeleton && bi !== null && BLOCKS[bi] && BLOCKS[bi].len >= 3;
+  $("skeleton").classList.toggle("hidden", !showSkel);
+  $("skCaption").classList.toggle("hidden", !showSkel);
+  if (showSkel){
+    const b = BLOCKS[bi], cd = program.skeleton.cruiseDays;
+    const L = stageLabels(bi);
+    const cur = (last >= b.start && last <= b.end) ? stageOf(last, bi) : null;
+    const order = ["baseline","build","cruise","retest"];
+    const widths = {baseline:1, build:Math.max(1, b.len - cd - 2), cruise:cd, retest:1};
+    const rank = {baseline:0, build:1, cruise:2, retest:3};
+    $("skeleton").innerHTML = order.filter(s => widths[s] > 0).map(s =>
+      `<div class="${s===cur?"cur":""} ${cur && rank[s]<rank[cur] ? "done":""}" style="flex:${widths[s]}"></div>`
+    ).join("");
+    $("skCaption").innerHTML = order.filter(s => widths[s] > 0)
+      .map(s => s === cur ? `<b>${esc(L[s].toUpperCase())}</b>` : esc(L[s].toUpperCase())).join(" · ");
+  }
+
+  // the grid
+  const first = dateOfDay(u.start);
+  const cells = Array.from({length:first.getDay()}, () => `<div class="cell pad"></div>`);
+  for (let k = 0; k < u.len; k++){
+    const n = u.start + k;
+    const d = dateOfDay(n);
+    const e = entries[fmt(d)];
+    let cls;
+    if (n > last) cls = "future";
+    else if (e) cls = (e.status === "full" && anyExt(e)) ? "ext" : e.status;
+    else if (n === g.todayNum) cls = "today";
+    else cls = "missed";
+    const st = program.skeleton ? stageOf(n, blockIndexOf(n)) : "build";
+    const isTest = st === "baseline" || st === "retest";
+    cells.push(`<div class="cell ${cls}${isTest?" testday":""}"${cls==="future"?"":` data-day="${n}"`}` +
+               ` title="Day ${n} · ${fmt(d)}">${d.getDate()}</div>`);
+  }
+  $("grid").innerHTML = cells.join("");
+
+  const legend = [["full","Did it"], ["ext","+ extension"], ["emergency","Emergency"],
+                  ["sport","Sport"], ["sick","Sick"], ["missed","Missed"]]
+    .map(([c,l]) => `<span><i class="cell ${c}" style="height:8px;width:8px;box-shadow:none"></i>${l}</span>`);
+  if (program.skeleton) legend.push(`<span><i style="width:8px;height:8px;border-radius:50%;background:var(--dim3)"></i>Test day</span>`);
+  $("legend").innerHTML = legend.join("");
+
+  $("longRun").textContent = `LONGEST ${g.longest}`;
+  $("missCnt").textContent = `MISSED ${g.missed.length}`;
 }
 
-// ============ ACTIONS ============
+// ---------- the record ----------
+function renderRecord(g){
+  $("recStats").innerHTML = [[g.logged,"LIT"], [g.streak,"UNBROKEN"],
+                             [g.longest,"LONGEST"], [g.extCount,"EXTENSIONS"]]
+    .map(([v,l]) => `<span><b>${v}</b> ${l}</span>`).join("");
+  $("badges").innerHTML = liveBadges().map(b =>
+    `<div class="badge ${g.won.has(b.id)?"won":""}">
+      <div class="ico">${b.ico}</div><div class="nm">${esc(b.nm)}</div><div class="ds">${esc(b.ds)}</div>
+    </div>`).join("");
+  $("whoami").textContent = getProfile();
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
 const getProfile = () => localStorage.getItem("d20profile") || "";
 const getPin = () => localStorage.getItem("d20pin") || "";
 const authHeaders = () => ({"Content-Type":"application/json", "X-Profile":getProfile(), "X-Pin":getPin()});
 
 async function api(method, url, body){
-  const r = await fetch(url, {method, headers:authHeaders(), body: body?JSON.stringify(body):undefined});
-  if (r.status===401){ showSignIn("Session expired. Sign back in."); throw new Error("auth"); }
+  const r = await fetch(url, {method, headers:authHeaders(), body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 401){ showSignIn("Session expired. Sign back in."); throw new Error("auth"); }
   return r.json();
 }
 
-async function logToday(status){
-  const exts = readExtToggles("tog");
-  const res = await api("POST","/api/log",{date:fmt(new Date()), status, exts, loggedAt:new Date().toISOString()});
+const readExts = sel => {
+  const out = {};
+  document.querySelectorAll(sel).forEach(el => { if (el.classList.contains("on")) out[el.dataset.ext] = true; });
+  return out;
+};
+
+async function logDay(date, status, exts){
+  const res = await api("POST","/api/log",{date, status, exts, loggedAt:new Date().toISOString()});
   entries = res.entries;
-  if (status!=="sick") fireConfetti(status==="full");
-  render(true);
 }
 
-async function clearDay(date){
-  const res = await api("DELETE",`/api/log/${date}`);
-  entries = res.entries; render(false);
+async function logToday(status){
+  try {
+    await logDay(fmt(new Date()), status, readExts("#extRow .ext[data-ext]"));
+    if (status !== "sick") fireConfetti(status === "full");
+    render(true);
+  } catch(err){ Bulb.setLit(false); render(false); }
 }
 
-function openPast(d, n){
-  pastDate = fmt(d);
-  document.getElementById("pastTitle").textContent = `Day ${n} · ${d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}`;
+async function undoToday(){
+  try {
+    const res = await api("DELETE",`/api/log/${fmt(new Date())}`);
+    entries = res.entries;
+    Bulb.setLit(false);
+    render(false);
+  } catch(err){}
+}
+
+async function toggleExt(el){
+  if (el.classList.contains("disabled")) return;
+  el.classList.toggle("on");
+  const e = entries[fmt(new Date())];
+  if (!e) return; // not logged yet — the toggle is armed for the hold
+  try { await logDay(fmt(new Date()), e.status, readExts("#extRow .ext[data-ext]")); render(true); }
+  catch(err){}
+}
+
+function openPast(n){
+  const d = dateOfDay(n);
+  pastDate = fmt(d); pastNum = n;
   const e = entries[pastDate];
   const on = entryExts(e);
-  const lbl = extList().filter(x=>on[x.id]).map(x=>" "+x.label).join("");
-  document.getElementById("pastMeta").textContent = e ? `Currently logged: ${e.status}${lbl}` : "Not logged yet.";
-  document.getElementById("pastToggles").innerHTML = extToggleHtml("pTog", on);
-  document.getElementById("pastModal").classList.remove("hidden");
-}
-function closePast(){ document.getElementById("pastModal").classList.add("hidden"); }
-async function logPast(status){
-  const exts = readExtToggles("pTog");
-  const res = await api("POST","/api/log",{date:pastDate, status, exts, loggedAt:new Date().toISOString()});
-  entries = res.entries; closePast(); render(true);
-}
-async function clearPast(){
-  const res = await api("DELETE",`/api/log/${pastDate}`);
-  entries = res.entries; closePast(); render(false);
+  const w = workoutFor(n);
+  $("pastTitle").textContent = `Day ${n}${w ? " · " + w.name : ""}`;
+  $("pastMeta").textContent =
+    `${d.toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"})}`
+    + (w && w.b.phase ? ` · ${w.b.phase}` : "")
+    + (e ? ` · logged ${e.status}` : " · not logged");
+  $("pastExts").innerHTML = extList().map(x =>
+    `<div class="ext ${on[x.id] ? "on" : ""}" data-ext="${esc(x.id)}">${esc(x.label)}</div>`).join("");
+  $("pastClear").classList.toggle("hidden", !e);
+  openSheet("pastSheet");
 }
 
-// ============ PROGRAM EDITOR ============
-// Edits a deep copy; nothing reaches KV until Save.
+async function logPast(status){
+  try {
+    await logDay(pastDate, status, readExts("#pastExts .ext[data-ext]"));
+    closeSheet("pastSheet");
+    if (pastNum === todayNum()) Bulb.setLit(true);
+    render(true);
+  } catch(err){}
+}
+
+async function clearPast(){
+  try {
+    const res = await api("DELETE",`/api/log/${pastDate}`);
+    entries = res.entries;
+    closeSheet("pastSheet");
+    if (pastNum === todayNum()) Bulb.setLit(false);
+    render(false);
+  } catch(err){}
+}
+
+// ============================================================
+// PROGRAM EDITOR — edits a deep copy; nothing saves until Save.
+// ============================================================
 let draft = null, woEditing = null;
-const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const uniqueDayTypes = d => [...new Set([0,1,2,3,4,5,6].map(i => d.dayTypes[String(i)]))];
-const usesSingleWorkout = ph => !!ph.workouts["*"];
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const draftMonths = () => isDraftMonths() ? draft.months : draft.cycle.blocks.map(b => b.phase);
+const isDraftMonths = () => (draft.schedule && draft.schedule.mode) === "calendar-months";
+const phaseDayTypes = (d, name) => (d.phases[name] && d.phases[name].dayTypes) || d.dayTypes;
+const uniqueTypes = dt => [...new Set([0,1,2,3,4,5,6].map(i => dt[String(i)]))];
+const singleWorkout = ph => !!ph.workouts["*"];
+
+const stepsToText = steps => (steps || []).map(([mk,tx]) => (mk ? mk + " | " : "") + tx).join("\n");
+const textToSteps = t => t.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+  const i = l.indexOf("|");
+  if (i > -1 && i <= 12) return [l.slice(0,i).trim() || null, l.slice(i+1).trim()];
+  return [null, l];
+});
 
 function openProgram(){
   draft = JSON.parse(JSON.stringify(program));
-  document.getElementById("edError").textContent = "";
+  $("edError").classList.add("hidden");
   renderEditor();
-  document.getElementById("programModal").classList.remove("hidden");
+  openSheet("programSheet");
 }
-function closeProgram(){ document.getElementById("programModal").classList.add("hidden"); draft = null; }
 
 function renderEditor(){
-  document.getElementById("edBasics").innerHTML = `
-    <div class="ed-row"><label>Name</label><input class="grow" type="text" value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
-    <div class="ed-row"><label>Minutes</label><input class="grow" type="number" min="1" max="600" value="${draft.baseMinutes}" oninput="draft.baseMinutes=Number(this.value)"></div>
-    <div class="ed-row"><label>Starts</label><input class="grow" type="date" value="${esc(draft.startDate)}" oninput="draft.startDate=this.value"></div>
-    <div class="ed-row"><label>Length</label><input class="grow" type="number" min="1" max="3650" value="${draft.seasonDays}" oninput="draft.seasonDays=Number(this.value)"><span class="subtext" style="margin:0">days</span></div>`;
+  const months = isDraftMonths();
+  $("edBasics").innerHTML = `
+    <div class="ed-row"><label>Name</label><input class="grow" type="text" value="${esc(draft.name)}" data-ed="name"></div>
+    <div class="ed-row"><label>Minutes</label><input class="grow" type="number" min="1" max="600" value="${draft.baseMinutes}" data-ed="baseMinutes"></div>
+    <div class="ed-row"><label>Starts</label><input class="grow" type="date" value="${esc(draft.startDate)}" data-ed="startDate"></div>
+    <div class="ed-row"><label>Days</label><input class="grow" type="number" min="1" max="3650" value="${draft.seasonDays}" data-ed="seasonDays"></div>`;
 
-  document.getElementById("edExts").innerHTML = draft.extensions.map((x,i) => `
-    <div class="ed-row">
-      <input style="flex:1" type="text" value="${esc(x.label)}" oninput="draft.extensions[${i}].label=this.value" placeholder="label">
-      <input style="width:88px" type="number" min="0" max="100" value="${x.xp}" oninput="draft.extensions[${i}].xp=Number(this.value)" title="XP">
-      <button class="ed-x" onclick="edDelExt(${i})">Remove</button>
-    </div>`).join("") || `<p class="subtext">No extensions. Logging is a single tap.</p>`;
+  $("edExts").innerHTML = draft.extensions.map((x,i) =>
+    `<div class="ed-row">
+      <input class="grow" type="text" value="${esc(x.label)}" data-ext-i="${i}" placeholder="label">
+      <button class="ed-x" data-del-ext="${i}">Remove</button>
+    </div>`).join("") || `<div class="ed-hint">No extensions. Logging is a single hold.</div>`;
 
-  document.getElementById("edDayTypes").innerHTML = [0,1,2,3,4,5,6].map(i => `
-    <div class="ed-row"><label>${DOW[i].slice(0,3)}</label>
-      <input class="grow" type="text" value="${esc(draft.dayTypes[String(i)])}" oninput="edSetDayType(${i}, this.value)"></div>`).join("");
+  $("edPhaseHead").textContent = months ? "Months" : "Phases";
+  $("edPhaseHint").textContent = months
+    ? "One phase per calendar month, in order from the start date."
+    : "Blocks that repeat through the season. One phase means no periodisation.";
 
-  document.getElementById("edPhases").innerHTML = draft.cycle.blocks.map((b,i) => `
-    <div class="ed-row">
-      <input style="flex:1" type="text" value="${esc(b.phase)}" oninput="edRenamePhase(${i}, this.value)">
-      <input style="width:72px" type="number" min="1" max="52" value="${b.weeks}" oninput="draft.cycle.blocks[${i}].weeks=Number(this.value)" title="weeks">
-      <span class="subtext" style="margin:0">wk</span>
-      ${draft.cycle.blocks.length>1 ? `<button class="ed-x" onclick="edDelPhase(${i})">Remove</button>` : ""}
+  $("edPhases").innerHTML = draftMonths().map((name,i) =>
+    `<div class="ed-row">
+      <input class="grow" type="text" value="${esc(name)}" data-phase-i="${i}">
+      ${months ? "" : `<input style="width:74px" type="number" min="1" max="52" value="${draft.cycle.blocks[i].weeks}" data-weeks-i="${i}">`}
+      ${draftMonths().length > 1 ? `<button class="ed-x" data-del-phase="${i}">Remove</button>` : ""}
     </div>`).join("");
 
-  document.getElementById("edWorkouts").innerHTML = draft.cycle.blocks.map(b => {
-    const ph = draft.phases[b.phase];
+  const seen = new Set();
+  $("edWorkouts").innerHTML = draftMonths().map(name => {
+    if (seen.has(name)) return "";
+    seen.add(name);
+    const ph = draft.phases[name];
     if (!ph) return "";
-    const single = usesSingleWorkout(ph);
-    const rows = single
-      ? [["*","Every day"]]
-      : uniqueDayTypes(draft).map(t => [t, t]);
-    return `
-      <div style="margin-top:14px">
-        <div class="ed-row" style="justify-content:space-between">
-          <b style="font-size:14px">${esc(b.phase)}</b>
-          <button class="ed-x" onclick="edToggleSingle('${esc(b.phase)}')">${single ? "Use per-day workouts" : "Use one for all days"}</button>
-        </div>
-        <input type="text" placeholder="tempo / theme for this phase (optional)" value="${esc(ph.tempo||"")}" oninput="draft.phases['${esc(b.phase)}'].tempo=this.value">
-        ${rows.map(([key,label]) => {
-          const w = ph.workouts[key] || {main:""};
-          const pv = (w.main||"").slice(0,60);
-          return `<div class="wo-row" onclick="woOpen('${esc(b.phase)}','${esc(key)}','${esc(label)}')">
-            <span class="nm">${esc(label)}</span>
-            <span class="pv ${pv?"":"empty"}">${pv ? esc(pv)+"…" : "empty — tap to write"}</span></div>`;
-        }).join("")}
-      </div>`;
+    const single = singleWorkout(ph);
+    const dt = phaseDayTypes(draft, name);
+    const rows = single ? [["*","Every day"]] : [0,1,2,3,4,5,6].map(i => [dt[String(i)], `${DOW[i]} · ${dt[String(i)]}`]);
+    const uniq = []; const done = new Set();
+    for (const [k,l] of rows){ if (done.has(k)) continue; done.add(k); uniq.push([k,l]); }
+    return `<div class="ed-phase">
+      <div class="ttl">${esc(name)}</div>
+      <div class="ed-row"><input class="grow" type="text" placeholder="theme for this phase (optional)" value="${esc(ph.job || ph.tempo || "")}" data-job="${esc(name)}"></div>
+      <button class="ed-x" style="width:100%; margin-top:8px" data-toggle-single="${esc(name)}">${single ? "Use per-day workouts" : "Use one workout for all days"}</button>
+      ${uniq.map(([key,label]) => {
+        const w = ph.workouts[key] || {};
+        const pv = (w.steps && w.steps.length ? w.steps[0][1] : (w.main || "")).slice(0,48);
+        return `<div class="wo-row" data-wo="${esc(name)}" data-wo-key="${esc(key)}" data-wo-label="${esc(label)}">
+          <span class="nm">${esc(label)}</span>
+          <span class="pv ${pv?"":"empty"}">${pv ? esc(pv)+"…" : "empty"}</span></div>`;
+      }).join("")}
+    </div>`;
   }).join("");
 }
 
-function edSetDayType(i, name){
-  draft.dayTypes[String(i)] = name;
-  renderEditor();
-}
 function edRenamePhase(i, name){
-  const old = draft.cycle.blocks[i].phase;
-  if (name === old) return;
-  draft.phases[name] = draft.phases[old];
-  if (old !== name) delete draft.phases[old];
-  draft.cycle.blocks[i].phase = name;
+  const list = draftMonths();
+  const old = list[i];
+  if (!name.trim() || name === old) return;
+  if (!draft.phases[name]) draft.phases[name] = draft.phases[old];
+  if (isDraftMonths()) draft.months[i] = name; else draft.cycle.blocks[i].phase = name;
+  if (!draftMonths().includes(old)) delete draft.phases[old];
   renderEditor();
 }
 function edAddPhase(){
-  let n = "Phase " + (draft.cycle.blocks.length + 1);
+  let n = "Phase " + (draftMonths().length + 1), k = 1;
+  while (draft.phases[n]) n = "Phase " + (draftMonths().length + ++k);
   draft.phases[n] = {tempo:"", workouts:{"*":{main:""}}};
-  draft.cycle.blocks.push({phase:n, weeks:4});
+  if (isDraftMonths()) draft.months.push(n); else draft.cycle.blocks.push({phase:n, weeks:4});
   renderEditor();
 }
 function edDelPhase(i){
-  const name = draft.cycle.blocks[i].phase;
-  draft.cycle.blocks.splice(i,1);
-  if (!draft.cycle.blocks.some(b => b.phase === name)) delete draft.phases[name];
+  const name = draftMonths()[i];
+  if (isDraftMonths()) draft.months.splice(i,1); else draft.cycle.blocks.splice(i,1);
+  if (!draftMonths().includes(name)) delete draft.phases[name];
   renderEditor();
 }
-function edAddExt(){
-  let i = 1; while (draft.extensions.some(e => e.id === "ext"+i)) i++;
-  draft.extensions.push({id:"ext"+i, label:"+5", xp:3});
-  renderEditor();
-}
-function edDelExt(i){ draft.extensions.splice(i,1); renderEditor(); }
-
-function edToggleSingle(phase){
-  const ph = draft.phases[phase];
-  if (usesSingleWorkout(ph)){
+function edToggleSingle(name){
+  const ph = draft.phases[name];
+  const dt = phaseDayTypes(draft, name);
+  if (singleWorkout(ph)){
     const base = ph.workouts["*"];
     ph.workouts = {};
-    for (const t of uniqueDayTypes(draft)) ph.workouts[t] = JSON.parse(JSON.stringify(base));
+    for (const t of uniqueTypes(dt)) ph.workouts[t] = JSON.parse(JSON.stringify(base));
   } else {
-    const first = ph.workouts[uniqueDayTypes(draft)[0]] || {main:""};
+    const first = ph.workouts[uniqueTypes(dt)[0]] || {main:""};
     ph.workouts = {"*": JSON.parse(JSON.stringify(first))};
   }
   renderEditor();
@@ -687,26 +1317,38 @@ function edToggleSingle(phase){
 
 function woOpen(phase, key, label){
   woEditing = {phase, key};
-  const w = draft.phases[phase].workouts[key] || {main:""};
-  document.getElementById("woTitle").textContent = `${phase} · ${label}`;
-  document.getElementById("woFields").innerHTML = `
-    <p class="subtext">The workout itself.</p>
-    <textarea id="woMain">${esc(w.main||"")}</textarea>` +
-    draft.extensions.map(x => `
-      <p class="subtext">${esc(x.label)} extension (optional)</p>
-      <textarea id="woExt_${esc(x.id)}">${esc(w[x.id]||"")}</textarea>`).join("");
-  document.getElementById("woModal").classList.remove("hidden");
+  const w = draft.phases[phase].workouts[key] || {};
+  const steps = w.steps || splitMain(w.main);
+  $("woTitle").textContent = label;
+  $("woFields").innerHTML = `
+    <div class="ed-hint">One step per line. Put a clock or an option letter before a <b>|</b> to mark it: <code>0:00 | Reset and prime</code></div>
+    <textarea id="woSteps" class="steps-input">${esc(stepsToText(steps))}</textarea>
+    <div class="ed-row" style="margin-top:12px"><label>Note</label><input class="grow" type="text" value="${esc(w.tip||"")}" id="woTip" placeholder="optional one-liner"></div>
+    <button class="ed-x" style="width:100%; margin-top:10px" id="woPick">${w.pick ? "✓ Pick one of these" : "Pick one of these"}</button>
+    <button class="ed-x" style="width:100%; margin-top:8px" id="woOffice">${w.office ? "✓ Office day" : "Office day"}</button>
+    ` + draft.extensions.map(x =>
+      `<div class="ed-hint" style="margin-top:14px">${esc(x.label)} extension</div>
+       <textarea id="woExt_${esc(x.id)}">${esc(w[x.id]||"")}</textarea>`).join("");
+  $("woPick").onclick = () => { const c = draft.phases[phase].workouts[key] ||= {}; c.pick = !c.pick; woOpen(phase,key,label); };
+  $("woOffice").onclick = () => { const c = draft.phases[phase].workouts[key] ||= {}; c.office = !c.office; woOpen(phase,key,label); };
+  openSheet("woSheet");
 }
-function woCancel(){ document.getElementById("woModal").classList.add("hidden"); woEditing = null; }
+
 function woSave(){
   const {phase, key} = woEditing;
-  const w = {main: document.getElementById("woMain").value};
+  const prev = draft.phases[phase].workouts[key] || {};
+  const w = {steps: textToSteps($("woSteps").value)};
+  if (!w.steps.length) w.steps = [[null,""]];
+  const tip = $("woTip").value.trim();
+  if (tip) w.tip = tip;
+  if (prev.pick) w.pick = true;
+  if (prev.office) w.office = true;
   for (const x of draft.extensions){
-    const v = document.getElementById("woExt_"+x.id).value.trim();
+    const v = ($("woExt_"+x.id) || {value:""}).value.trim();
     if (v) w[x.id] = v;
   }
   draft.phases[phase].workouts[key] = w;
-  woCancel();
+  closeSheet("woSheet");
   renderEditor();
 }
 
@@ -714,48 +1356,46 @@ async function saveProgram(){
   // Prune workouts for day types that no longer exist, so validation passes.
   for (const name of Object.keys(draft.phases)){
     const ph = draft.phases[name];
-    if (usesSingleWorkout(ph)) continue;
-    const live = new Set(uniqueDayTypes(draft));
+    if (singleWorkout(ph)) continue;
+    const live = new Set(uniqueTypes(phaseDayTypes(draft, name)));
     for (const k of Object.keys(ph.workouts)) if (!live.has(k)) delete ph.workouts[k];
     for (const t of live) if (!ph.workouts[t]) ph.workouts[t] = {main:""};
   }
-  const err = document.getElementById("edError");
-  err.textContent = "";
+  const err = $("edError");
+  err.classList.add("hidden");
   try {
     const res = await api("PUT","/api/program", draft);
-    if (res.error){ err.textContent = res.error; return; }
+    if (res.error){ err.textContent = res.error; err.classList.remove("hidden"); return; }
     program = res.program;
-    closeProgram();
-    applyProgramChrome();
+    applyProgram();
+    closeSheet("programSheet");
     render(false);
-    toast("Program saved ✅");
-  } catch(e){ if (e.message !== "auth") err.textContent = "Couldn't save. Check your connection."; }
+    toast("Program saved");
+  } catch(e){
+    if (e.message !== "auth"){ err.textContent = "Couldn't save. Check your connection."; err.classList.remove("hidden"); }
+  }
 }
 
-function applyProgramChrome(){
-  const t = document.getElementById("appTitle");
-  const words = String(program.name || "").trim().split(/\s+/);
-  const last = words.length > 1 ? words.pop() : "";
-  t.innerHTML = `${esc(words.join(" ").toUpperCase())} <span>${esc(last)}</span>`;
-  document.title = program.name || "Tracker";
-}
-
-// ============ PROFILE ============
+// ============================================================
+// PROFILE
+// ============================================================
 function showSignIn(msg){
-  document.getElementById("authError").textContent = msg || "";
-  document.getElementById("nameInput").value = getProfile();
-  document.getElementById("authModal").classList.remove("hidden");
+  const e = $("authError");
+  e.textContent = msg || "";
+  e.classList.toggle("hidden", !msg);
+  $("nameInput").value = getProfile();
+  $("stack").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
 }
 
 async function submitAuth(){
-  const profile = document.getElementById("nameInput").value.trim().toLowerCase();
-  const pin = document.getElementById("pinInput").value;
-  if (!/^[a-z0-9_-]{2,24}$/.test(profile)) return showSignIn("Name: 2-24 characters, letters/numbers/-/_ only.");
+  const profile = $("nameInput").value.trim().toLowerCase();
+  const pin = $("pinInput").value;
+  if (!/^[a-z0-9_-]{2,24}$/.test(profile)) return showSignIn("Name: 2-24 characters, letters, numbers, - or _.");
   if (pin.length < 6) return showSignIn("PIN needs at least 6 characters.");
 
-  // A claim carries the chosen starting program; a returning sign-in ignores it.
   let tpl = null;
-  try { tpl = await loadTemplate(document.getElementById("templateSel").value); }
+  try { tpl = await loadTemplate($("templateSel").value); }
   catch(e){ return showSignIn("Couldn't load the starting program. Check your connection."); }
 
   const r = await fetch("/api/auth", {
@@ -763,17 +1403,17 @@ async function submitAuth(){
     headers:{"Content-Type":"application/json","X-Profile":profile,"X-Pin":pin},
     body: JSON.stringify({program: tpl})
   });
-  const j = await r.json().catch(()=>({}));
+  const j = await r.json().catch(() => ({}));
   if (!j.ok) return showSignIn(j.error || "Couldn't sign in. Try again.");
 
   localStorage.setItem("d20profile", profile);
   localStorage.setItem("d20pin", pin);
-  document.getElementById("authModal").classList.add("hidden");
-  toast(j.claimed ? `Season started for ${profile} 🏈` : `Welcome back, ${profile}`);
+  $("authScreen").classList.add("hidden");
+  $("stack").classList.remove("hidden");
+  toast(j.claimed ? `Season started for ${profile}` : `Welcome back, ${profile}`);
   await loadState();
 }
 
-// Templates are static JSON under public/programs/. A blank one starts today.
 async function loadTemplate(id){
   const r = await fetch(`/programs/${id}.json`);
   if (!r.ok) throw new Error("template");
@@ -797,34 +1437,164 @@ function exportData(){
   URL.revokeObjectURL(url);
 }
 
-// ============ FX ============
+// ============================================================
+// SHEETS, FX
+// ============================================================
+function openSheet(id){ $(id).classList.remove("hidden"); }
+function closeSheet(id){ $(id).classList.add("hidden"); }
+function goTo(id){ $(id).scrollIntoView({behavior:"smooth", block:"start"}); }
+
 function fireConfetti(big){
   if (typeof confetti !== "function") return;
-  confetti({particleCount: big?140:60, spread: big?85:60, origin:{y:0.7}});
-  if (big) setTimeout(()=>confetti({particleCount:80, angle:60, spread:60, origin:{x:0}}),250),
-           setTimeout(()=>confetti({particleCount:80, angle:120, spread:60, origin:{x:1}}),400);
-}
-let toastTimer;
-function toast(msg, long){
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.add("hidden"), long?4000:2200);
+  const colors = ["#f6c86a","#c9922f","#d8c39a","#fff0cf"];
+  confetti({particleCount: big?140:60, spread: big?85:60, origin:{y:0.72}, colors, scalar:0.9});
+  if (big){
+    setTimeout(()=>confetti({particleCount:70, angle:60,  spread:60, origin:{x:0}, colors, scalar:0.9}), 250);
+    setTimeout(()=>confetti({particleCount:70, angle:120, spread:60, origin:{x:1}, colors, scalar:0.9}), 400);
+  }
 }
 
-// ============ INIT ============
+let toastTimer;
+function toast(msg, long){
+  const t = $("toast");
+  t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add("hidden"), long ? 4000 : 2200);
+}
+
+// ============================================================
+// WIRING
+// ============================================================
+Bulb.onComplete = () => logToday("full");
+
+const bulb = $("bulb");
+bulb.addEventListener("pointerdown", e => { e.preventDefault(); Bulb.start(); });
+bulb.addEventListener("pointerup",   () => Bulb.end());
+bulb.addEventListener("pointerleave",() => Bulb.end());
+bulb.addEventListener("pointercancel",()=> Bulb.end());
+bulb.addEventListener("contextmenu", e => e.preventDefault());
+
+$("todayBody").addEventListener("scroll", updateFade, {passive:true});
+addEventListener("resize", updateFade);
+
+$("extRow").addEventListener("click", e => {
+  const el = e.target.closest(".ext");
+  if (!el) return;
+  if (el.id === "swapBtn"){
+    const tn = todayNum();
+    if (tn < 1 || tn > SEASON()) return;
+    $("swapMeta").textContent = `Day ${tn} · the streak still counts`;
+    return openSheet("swapSheet");
+  }
+  if (el.dataset.ext) toggleExt(el);
+});
+$("pastExts").addEventListener("click", e => {
+  const el = e.target.closest(".ext[data-ext]");
+  if (el) el.classList.toggle("on");
+});
+
+$("swapSheet").querySelectorAll("[data-swap]").forEach(el =>
+  el.addEventListener("click", () => { closeSheet("swapSheet"); logToday(el.dataset.swap); }));
+$("pastSheet").querySelectorAll("[data-past]").forEach(el =>
+  el.addEventListener("click", () => logPast(el.dataset.past)));
+$("pastClear").addEventListener("click", clearPast);
+
+document.querySelectorAll("[data-close]").forEach(el =>
+  el.addEventListener("click", () => closeSheet(el.dataset.close)));
+document.querySelectorAll(".scrim").forEach(el =>
+  el.addEventListener("click", e => { if (e.target === el) closeSheet(el.id); }));
+
+$("undoLink").addEventListener("click", undoToday);
+$("seasonLink").addEventListener("click", () => goTo("scrSeason"));
+$("toToday").addEventListener("click", () => goTo("scrToday"));
+$("caseLink").addEventListener("click", () => goTo("scrCase"));
+$("toSeason").addEventListener("click", () => goTo("scrSeason"));
+
+$("bars").addEventListener("click", e => {
+  const el = e.target.closest("[data-unit]");
+  if (!el) return;
+  selUnit = +el.dataset.unit;
+  renderSeason(computeGame());
+});
+$("grid").addEventListener("click", e => {
+  const el = e.target.closest("[data-day]");
+  if (el) openPast(+el.dataset.day);
+});
+
+$("editProgramBtn").addEventListener("click", openProgram);
+$("exportBtn").addEventListener("click", exportData);
+$("signOutBtn").addEventListener("click", signOut);
+$("authGo").addEventListener("click", submitAuth);
+$("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") submitAuth(); });
+
+// editor delegation
+$("programSheet").addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.ed){
+    const k = t.dataset.ed;
+    draft[k] = (k === "baseMinutes" || k === "seasonDays") ? Number(t.value) : t.value;
+  } else if (t.dataset.extI !== undefined) draft.extensions[+t.dataset.extI].label = t.value;
+  else if (t.dataset.weeksI !== undefined) draft.cycle.blocks[+t.dataset.weeksI].weeks = Number(t.value);
+  else if (t.dataset.job !== undefined){
+    const ph = draft.phases[t.dataset.job];
+    if (ph) { if (ph.job !== undefined || isDraftMonths()) ph.job = t.value; else ph.tempo = t.value; }
+  }
+});
+$("programSheet").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.phaseI !== undefined) edRenamePhase(+t.dataset.phaseI, t.value);
+});
+$("programSheet").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.delExt !== undefined){ draft.extensions.splice(+t.dataset.delExt,1); renderEditor(); }
+  else if (t.dataset.delPhase !== undefined) edDelPhase(+t.dataset.delPhase);
+  else if (t.dataset.toggleSingle !== undefined) edToggleSingle(t.dataset.toggleSingle);
+  else {
+    const row = t.closest("[data-wo]");
+    if (row) woOpen(row.dataset.wo, row.dataset.woKey, row.dataset.woLabel);
+  }
+});
+$("edAddExtBtn").addEventListener("click", () => {
+  let i = 1; while (draft.extensions.some(e => e.id === "ext"+i)) i++;
+  draft.extensions.push({id:"ext"+i, label:"+5"});
+  renderEditor();
+});
+$("edAddPhaseBtn").addEventListener("click", edAddPhase);
+$("edSaveBtn").addEventListener("click", saveProgram);
+$("woSaveBtn").addEventListener("click", woSave);
+
+// ============================================================
+// INIT
+// ============================================================
+function applyProgram(){
+  BLOCKS = buildBlocks();
+  UNITS = buildUnits();
+  selUnit = null;
+  document.title = program.name || "Tracker";
+}
+
+Bulb.paint();
+
 async function loadState(){
   try {
     const j = await api("GET","/api/state");
     entries = j.entries || {};
     // Profiles claimed before programs existed have none stored; fall back.
     program = j.program || await loadTemplate("daily-20");
-    document.getElementById("whoami").textContent = getProfile();
-    applyProgramChrome();
+    applyProgram();
+    $("authScreen").classList.add("hidden");
+    $("stack").classList.remove("hidden");
     render(false);
   } catch(e){
-    if (e.message === "auth") return; // sign-in modal is already up
-    document.getElementById("todayCard").innerHTML = "<h2>Can't reach the tracker</h2><p class='daymeta'>Check your connection and reload.</p>";
+    if (e.message === "auth") return; // sign-in is already up
+    $("stack").classList.remove("hidden");
+    $("todayBody").classList.add("hidden");
+    $("extRow").classList.add("hidden");
+    $("bulb").classList.add("off");
+    Bulb.locked = true;
+    $("offseason").classList.remove("hidden");
+    $("offTitle").textContent = "Can't reach the tracker.";
+    $("offBody").textContent = "Check your connection and reload.";
   }
 }
 

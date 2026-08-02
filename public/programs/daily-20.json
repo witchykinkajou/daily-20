@@ -1,184 +1,2379 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "daily-20",
   "name": "Daily 20",
   "baseMinutes": 20,
-  "startDate": "2026-07-19",
+  "startDate": "2026-08-01",
   "seasonDays": 365,
+  "preseason": {
+    "startDate": "2026-07-19",
+    "days": 13,
+    "note": "Foundation on-ramp. Thirteen days that don't count toward the 365 and count entirely toward you. Reps at the daily 20 so that August 1 feels like continuing, not starting."
+  },
+  "schedule": {
+    "mode": "calendar-months"
+  },
+  "months": [
+    "Fast",
+    "Engine",
+    "Armor",
+    "Legs",
+    "Antidote",
+    "Push/Pull",
+    "VO2",
+    "Strong",
+    "Rotation",
+    "Glutes + Core",
+    "Arms + Abs",
+    "Peak"
+  ],
+  "skeleton": {
+    "cruiseDays": 6,
+    "baselineName": "Baseline Test 20",
+    "retestName": "Retest 20"
+  },
   "extensions": [
     {
       "id": "ext5",
-      "label": "+5",
-      "xp": 3
+      "label": "+5"
     },
     {
       "id": "ext25",
-      "label": "+25",
-      "xp": 7
+      "label": "+25"
     }
   ],
   "dayTypes": {
-    "0": "Build",
-    "1": "Miles",
-    "2": "Linear",
+    "0": "Launch",
+    "1": "Strides",
+    "2": "Sprint",
     "3": "Antidote",
-    "4": "Engine",
-    "5": "Lateral",
+    "4": "Footwork",
+    "5": "Agility",
     "6": "Roam"
   },
-  "cycle": {
-    "blocks": [
-      {
-        "phase": "Eccentric",
-        "weeks": 4
+  "overrides": {
+    "11": {
+      "stageLabels": {
+        "cruise": "Retest Week",
+        "retest": "The Finale"
       },
-      {
-        "phase": "Isometric",
-        "weeks": 4
-      },
-      {
-        "phase": "Power",
-        "weeks": 4
-      },
-      {
-        "phase": "Recovery",
-        "weeks": 1
+      "note": "Retest Week. One battery a day, everything else easy. The report card and the taper at once.",
+      "days": {
+        "25": {
+          "name": "Engine Retest",
+          "steps": [
+            [
+              null,
+              "15-min distance test, against your Sep 1 and Sep 30 numbers. Same route, same honest effort."
+            ]
+          ]
+        },
+        "26": {
+          "name": "VO2 Retest",
+          "steps": [
+            [
+              null,
+              "10-min fan bike max calorie test, against Feb 1 and Feb 28. Garage before work."
+            ]
+          ],
+          "office": true
+        },
+        "27": {
+          "name": "Strength Retest",
+          "steps": [
+            [
+              null,
+              "The Strong battery, against March: goblet reps, floor press, weighted push-up, farmer carry."
+            ]
+          ]
+        },
+        "28": {
+          "name": "Armor Retest",
+          "steps": [
+            [
+              null,
+              "Against October: front and side planks, dead hang, single-leg bridge, and the hinge video."
+            ]
+          ]
+        },
+        "29": {
+          "name": "Mobility Retest",
+          "steps": [
+            [
+              null,
+              "Against December: toe touch, back-scratch, seiza, deep squat. Plus an easy walk."
+            ]
+          ],
+          "office": true
+        },
+        "30": {
+          "name": "Aesthetics",
+          "steps": [
+            [
+              null,
+              "Against May and June: full tape and photos, then the Antidote flow."
+            ]
+          ]
+        },
+        "31": {
+          "name": "The Finale",
+          "steps": [
+            [
+              null,
+              "Run the Fast Test 20 one last time: broad jump, 5-10-5, pogo, sprint."
+            ],
+            [
+              null,
+              "Compare against Aug 1, 2026 and against Jul 1."
+            ],
+            [
+              null,
+              "Pull every baseline and retest pair from the year into one page. Weight trend, waist trend, every battery. Read it slowly."
+            ],
+            [
+              null,
+              "365 checkboxes. Twelve focuses. One streak."
+            ]
+          ]
+        }
       }
-    ],
-    "cruiseWeeks": [
-      4,
-      8,
-      12
-    ]
+    }
   },
   "phases": {
-    "Eccentric": {
-      "tempo": "4-second lowers on everything. Own the way down.",
+    "Fast": {
+      "label": "August · Fast",
+      "letter": "A",
+      "job": "Speed, agility, explosive power.",
+      "rules": "Every rep crisp and fast, full recovery between bursts — speed dies in fatigue, so rest IS the programming. All sprints at 85-90%. Jumps land soft and stick. No vest on anything airborne.",
+      "test": [
+        [
+          "0:00",
+          "Full warm-up: 90/90 switches, World's Greatest, pogo hops x20, 2 build-up runs to 80%"
+        ],
+        [
+          "6:00",
+          "Battery, full rest between attempts: Standing Broad Jump x3 · 5-10-5 Shuttle x2 timed · 10-sec Pogo Hop count · 20-yd sprint x2, phone-video it and compare stride"
+        ],
+        [
+          "16:00",
+          "Easy walk + 90/90 Breathing x5. Write every number down."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Launch",
+        "1": "Strides",
+        "2": "Sprint",
+        "3": "Antidote",
+        "4": "Footwork",
+        "5": "Agility",
+        "6": "Roam"
+      },
       "workouts": {
-        "Build": {
-          "main": "Reset + prime (5 min) → 4 rounds continuous: Push-Up 4-sec x8 · KB Goblet Squat 4-sec x8 · TRX Row 4-sec x10 · Dead Bug x5/side → 2-min strong fan bike → breathe.",
-          "ext5": "Carry ladder: farmer 40s, suitcase 30s/side, sandbag hug 40s.",
-          "ext25": "2nd circuit: 1-arm RDL, half-kneel press, Pallof x4 rounds + 8-min Z2 bike."
+        "Launch": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: 90/90 Hip Switches x6/side, World's Greatest x3/side, Spinal Engine Crawl 30 sec"
+            ],
+            [
+              "3:00",
+              "Prime: Pogo Hops x20, Lateral Shuffle 5 yds x4, Band Pull-Apart x15"
+            ],
+            [
+              "5:00",
+              "4 rounds, rest built in, quality over pace: Box Jump, low box, step down x4 · Med Ball Chest Pass x6 · KB Swing x10 · Plyo Push-Up, hands on bench x5"
+            ],
+            [
+              "17:00",
+              "Fan bike: 4 x 15-sec fast / 45 easy"
+            ],
+            [
+              "19:00",
+              "90/90 Breathing x5"
+            ]
+          ],
+          "ext5": "Slam Ball Overhead Slam x6 + Broad Jump and stick x3, twice through.",
+          "ext25": "Second circuit, 3 rounds: Jump Split Squat x4/side (stick it), Explosive TRX Row x8, Fast Farmer Carry 30 sec. Then 5 min Zone 2."
         },
-        "Miles": {
-          "main": "2-min walk → 16-min Zone 2 run (conversational, nose breathing) → 2-min walk down.",
-          "ext5": "Core: side plank 30s/side, dead bug, bird dog, x2.",
-          "ext25": "Make it 40-min Z2 + 4 strides + calf/hip stretch."
+        "Strides": {
+          "steps": [
+            [
+              "0:00",
+              "Brisk walk into an easy jog"
+            ],
+            [
+              "3:00",
+              "Easy Zone 2 run"
+            ],
+            [
+              "14:00",
+              "6 x 15-sec strides at 85%, tall and smooth, full walk-back recovery"
+            ],
+            [
+              "18:00",
+              "Walk down + 5 deep exhales"
+            ]
+          ],
+          "office": true,
+          "tip": "You were a quarterback; run like one.",
+          "ext5": "2 more strides + calf stretch.",
+          "ext25": "Extend the Zone 2 tail to 30 min, then hip flexor and hamstring stretch."
         },
-        "Linear": {
-          "main": "Reset (4 min) → 14-min circuit: DB Floor Press 4-sec x8 · 1-Arm RDL 4-sec x6/side · Split Squat 4-sec x6/side · Pallof x8/side → down-shift.",
-          "ext5": "Vest push-up block: 3x8 with 4-sec lowers + planks.",
-          "ext25": "Pump block (curls/triceps/lat raises) + 8-min Z2 bike."
+        "Sprint": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: 90/90 switches, leg swings, pogo hops x20, 2 build-ups to 70%"
+            ],
+            [
+              "4:00",
+              "Acceleration, full recovery between reps: 10-yd sprint x4 · 20-yd sprint x3 at 85-90% · slow walk back · Glute Bridge 3-sec holds x6 between reps"
+            ],
+            [
+              "16:00",
+              "Single-leg power: Explosive Step-Up, no vest, x5/side x2"
+            ],
+            [
+              "18:00",
+              "Down-shift: Crocodile Breathing x8, couch stretch 30 sec/side"
+            ]
+          ],
+          "ext5": "2 more 20-yd sprints + Dead Bug x8/side.",
+          "ext25": "Hill sprints if you've got one: 6 x 8-sec, walk down. Then 8 min Zone 2 + full stretch."
         },
         "Antidote": {
-          "main": "20-min timed flow: 90/90 breathing → seiza → hip switches → hip flexor → adductor rock → T-spine rotations → world's greatest → dead bug/bird dog → side+front plank → crawl + box breathing.",
-          "ext5": "Dead hangs 3x30s + calf stretch.",
-          "ext25": "Repeat the flow slower + 10-min walk."
+          "steps": [
+            [
+              "0:00",
+              "90/90 Breathing, feet on the wall"
+            ],
+            [
+              "2:00",
+              "90/90 Hip Switches x8/side, Half-Kneeling Hip Flexor 45 sec/side"
+            ],
+            [
+              "6:00",
+              "V-Stance T-Spine Rotations x8/side, World's Greatest x4/side"
+            ],
+            [
+              "10:00",
+              "Movement skills, driveway, 15-20 yds each, twice through: High Knee Skip · Lateral Skip · Carioca · Backpedal"
+            ],
+            [
+              "14:00",
+              "Ankle armor + core: Tibialis Raise x15, Backward Walk 2 x 20 yds, Dead Bug x8/side, Side Plank 30 sec/side"
+            ],
+            [
+              "17:00",
+              "Dead Hang 30 sec x2, Box Breathing x4"
+            ]
+          ],
+          "ext5": "Pogo Hops 3 x 20 + single-leg balance, eyes closed, 30 sec/side.",
+          "ext25": "The full flow again at half tempo, then a 10-min walk."
         },
-        "Engine": {
-          "main": "Pick: A) bike 14-min Z2 with 15-sec pickup every 2 min · B) 20-min vest walk 10-15 lb · C) jump rope 10 x 40/20.",
-          "ext5": "5 x 20/10 bike sprints.",
-          "ext25": "Extend vest walk to 45 min or add 20-min easy spin."
+        "Footwork": {
+          "steps": [
+            [
+              "A",
+              "Jump rope: 10 rounds of 40 sec work / 20 sec march. Mix in high knees, side-to-side, single-foot rhythm."
+            ],
+            [
+              "B",
+              "No rope: 10 rounds of 40/20 fast feet — line hops, split-stance switches, lateral quick steps, run in place."
+            ],
+            [
+              "C",
+              "Vest walk: 20 min brisk with 6 x 20-sec fast-cadence surges. Walking, never running, in the vest."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "ext5": "4 x 20-sec max-cadence rope / 40 sec easy.",
+          "ext25": "Add a 20-min Zone 2 spin + calf and ankle mobility."
         },
-        "Lateral": {
-          "main": "Reset (4 min) → 14-min circuit: DB Lateral Lunge 4-sec x6/side · 1-Arm Row 4-sec x8/side · Sandbag Rotational Lift slow x6/side · Side Plank reach 30s/side → down-shift.",
-          "ext5": "5-min easy jump rope.",
-          "ext25": "2nd circuit: cossack, chops, TRX row + 8-min Z2."
+        "Agility": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: Side-to-Side Rockers 60 sec, Bow Corner Stretch 30 sec/side"
+            ],
+            [
+              "2:00",
+              "Prime: Lateral Band Walk x10/direction, Lateral Shuffle 5 yds x4"
+            ],
+            [
+              "4:00",
+              "Quality rounds, full recovery: 5-10-5 Shuttle x4 at 85% · Lateral Bound and Stick x4/side · Backpedal-to-Sprint x4"
+            ],
+            [
+              "16:00",
+              "Fast Suitcase Carry 20 steps/side x2"
+            ],
+            [
+              "18:00",
+              "Down-shift: 90/90 Breathing x5, Seiza Sit 60 sec"
+            ]
+          ],
+          "ext5": "2 more shuttles + Side Plank 30 sec/side.",
+          "ext25": "Second block, 3 rounds: Cossack Squat fast out of the bottom x5/side, Half-Kneeling Chop x8/side, Med Ball Side Toss x5/side. Then Tabata bike."
         },
         "Roam": {
-          "main": "Pick: A) 20-min vest ruck 10-15 lb · B) 20-min Z2 fan bike · C) 20+ min real play with the kids (counts fully, do 2-min resets after).",
-          "ext5": "World's greatest x4/side + dead hangs.",
-          "ext25": "Stretch the ruck to 45 min."
+          "steps": [
+            [
+              "A",
+              "Ruck: 20-min vest ruck, 10-15 lb. Stroller-compatible."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2 fan bike. Podcast pace."
+            ],
+            [
+              "C",
+              "Play: 20+ continuous minutes with the kids, yard at effort, or open play. Counts fully — 2 min of floor resets after."
+            ]
+          ],
+          "pick": true,
+          "ext5": "World's Greatest Stretch x4/side + Dead Hang 2 x 30 sec.",
+          "ext25": "Stretch the ruck to 45 min. Easy volume wins Saturdays."
         }
       }
     },
-    "Isometric": {
-      "tempo": "3-4 second pauses at the hardest position. Strength where you're weakest.",
+    "Engine": {
+      "label": "September · Engine",
+      "letter": "S",
+      "job": "Aerobic base. Zone 2 running.",
+      "rules": "Zone 2 means conversational, nose breathing where you can. If you can't talk, slow down — the ego burns more calories than it earns. Two strength days keep August's power warm. Football games count as sport swaps for the nearest engine day.",
+      "test": [
+        [
+          "0:00",
+          "Brisk walk into an easy jog"
+        ],
+        [
+          "3:00",
+          "15-min distance test. Same route or treadmill both times, steady honest effort at RPE 7-8, not a sprint. Record the distance."
+        ],
+        [
+          "18:00",
+          "Walk down + 5 deep exhales. Also record this morning's resting heart rate and your 1-min heart rate recovery."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Long",
+        "1": "Miles",
+        "2": "Steel",
+        "3": "Antidote",
+        "4": "Tempo",
+        "5": "Forge",
+        "6": "Roam"
+      },
       "workouts": {
-        "Build": {
-          "main": "Reset + prime (5 min) → 4 rounds: Push-Up 3-sec pause x6 · Goblet Squat pause x6 · TRX Row hold-at-top x8 · Pallof 5-sec holds x6/side → bike 4 x 15/15 → breathe.",
-          "ext5": "Carries with 3-sec dead stops every 5 steps.",
-          "ext25": "2nd circuit: paused RDL, press holds, 40-sec side planks + surge bike."
+        "Long": {
+          "steps": [
+            [
+              "0:00",
+              "Walk out the door"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 run"
+            ],
+            [
+              "18:00",
+              "Walk down + 5 deep exhales"
+            ]
+          ],
+          "tip": "This is the day to use the +25 and make it a real long run.",
+          "ext5": "4 x 15-sec strides, full recovery.",
+          "ext25": "Make it a 40-45 min Zone 2 run. Build the tank. Then calf, hamstring, hip flexor."
         },
         "Miles": {
-          "main": "2-min walk → 15-min run: Z2 base + 1-min tempo surges at min 5, 9, 13 → walk down.",
-          "ext5": "One more surge cycle.",
-          "ext25": "40 min with 5 surges + strides + stretch."
+          "steps": [
+            [
+              "0:00",
+              "Brisk walk out the door"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 run, neighbourhood or walking pad"
+            ],
+            [
+              "18:00",
+              "Walk down + 5 deep exhales"
+            ]
+          ],
+          "office": true,
+          "ext5": "Core minute-mover: Side Plank 30 sec/side, Dead Bug x8/side, Bird Dog x6/side.",
+          "ext25": "40 min of Zone 2 total + stretch."
         },
-        "Linear": {
-          "main": "Reset (4 min) → 14-min circuit: Floor Press 3-sec pause x6 · RDL pause-at-knee x6/side · Split Squat pause x5/side · Suitcase Carry 20 steps/side → down-shift.",
-          "ext5": "Vest plank-and-press block x2.",
-          "ext25": "Pump block with squeeze-holds + tempo bike 30/60."
+        "Steel": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: Seiza Sit 45 sec, Spinal Engine Crawl 30 sec each direction"
+            ],
+            [
+              "2:00",
+              "Prime: Glute Bridge x10, Dead Bug x6/side, Band Pull-Apart x15"
+            ],
+            [
+              "4:00",
+              "14-min continuous circuit, about 4 rounds: DB Floor Press x8 · DB Split Squat x6/side · TRX Row x10 · Pallof Press x8/side"
+            ],
+            [
+              "18:00",
+              "Down-shift: Crocodile Breathing x8, Bow Corner Stretch 30 sec/side"
+            ]
+          ],
+          "ext5": "Farmer Carry 40 sec + Suitcase Carry 30 sec/side.",
+          "ext25": "Second circuit, 3 rounds: 1-Arm DB RDL x8/side, Half-Kneeling DB Press x8/side, Ab Wheel x8. Then 8 min Zone 2."
         },
         "Antidote": {
-          "main": "Active iso flow: deep squat hold 90s total · hip flexor active 45s/side · adductor end-range holds · T-spine holds · SLDL iso 30s/side · dead bug 5-sec + bird dog 5-sec · side plank 40s/side · dead hangs + box breathing.",
-          "ext5": "Wall sit 2x45s + calf iso holds.",
-          "ext25": "Repeat flow + 10-min walk."
+          "steps": [
+            [
+              null,
+              "90/90 breathing, seiza-to-toe sit"
+            ],
+            [
+              null,
+              "Hip switches, half-kneeling hip flexor 60 sec/side, adductor rock"
+            ],
+            [
+              null,
+              "V-stance t-spine rotations, World's Greatest"
+            ],
+            [
+              null,
+              "Core: dead bug, bird dog, side plank"
+            ],
+            [
+              null,
+              "Spinal engine crawl, box breathing"
+            ]
+          ],
+          "tip": "60-90 sec per position, the clock never stops.",
+          "ext5": "Dead Hang 3 x 30 sec + calf stretch.",
+          "ext25": "Repeat at half tempo with deeper holds, then a 10-min walk."
         },
-        "Engine": {
-          "main": "Pick: A) bike 8 x 30-sec hard / 60-sec easy · B) vest walk 15-20 lb, 2-min brisk / 1-min fast alternating · C) rope 8 x 30/30 + 4-min steady.",
-          "ext5": "2 more intervals.",
-          "ext25": "Add 20-min Z2 + hamstring/calf stretch."
+        "Tempo": {
+          "steps": [
+            [
+              "A",
+              "Run: 4 min easy, then 4 x 2 min comfortably hard at RPE 7-8 / 90 sec easy jog, walk down."
+            ],
+            [
+              "B",
+              "Bike: the same structure on the fan bike."
+            ],
+            [
+              "C",
+              "Vest walk: 20 min brisk, 15 lb, with 4 x 90-sec strong surges."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "ext5": "One more 2-min rep.",
+          "ext25": "After full recovery, 15 min Zone 2 + hamstring and hip stretch."
         },
-        "Lateral": {
-          "main": "Reset (4 min) → 14-min circuit: Lateral Lunge pause x5/side · 1-Arm Row hold x6/side · Sandbag Rotational Lift pause-at-top x5/side · Side Plank + band row 30s + 4/side → down-shift.",
-          "ext5": "SL RDL iso holds 3 x 20s/side.",
-          "ext25": "2nd circuit (cossack pause, chop holds, TRX) + rope intervals."
+        "Forge": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: Side-to-Side Rockers 60 sec, Bow Corner Stretch 30 sec/side"
+            ],
+            [
+              "2:00",
+              "Prime: Lateral Band Walk x10/direction, Clamshells x12/side"
+            ],
+            [
+              "4:00",
+              "14-min continuous circuit, about 4 rounds: KB Goblet Squat x8 · 1-Arm DB Row x8/side · KB Swing x10 · Side Plank with Reach-Through 30 sec/side"
+            ],
+            [
+              "18:00",
+              "Down-shift: 90/90 Breathing x5, Seiza Sit 60 sec"
+            ]
+          ],
+          "ext5": "Sandbag Bear Hug Carry 40 sec x2.",
+          "ext25": "Second circuit, 3 rounds: Lateral Lunge x6/side, Half-Kneeling Chop x8/side, Push-Up x10. Then 8 min Zone 2."
         },
         "Roam": {
-          "main": "Pick: A) 20-min ruck 15-20 lb with posture pauses · B) Z2 bike with pickups every 3 min · C) 20+ min family play (counts, resets after).",
-          "ext5": "World's greatest + dead hangs.",
-          "ext25": "45-min ruck or second walk."
+          "steps": [
+            [
+              "A",
+              "Ruck: 20-min vest ruck, 10-15 lb."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2 fan bike."
+            ],
+            [
+              "C",
+              "Play: 20+ min of real play."
+            ]
+          ],
+          "pick": true,
+          "tip": "Game day? That's a sport swap, and it counts double in your heart.",
+          "ext5": "World's Greatest Stretch x4/side + Dead Hang 2 x 30 sec.",
+          "ext25": "45-min ruck or a second walk."
         }
       }
     },
-    "Power": {
-      "tempo": "Controlled down, explosive up. Speed beats load. When speed dies, the set is over.",
+    "Armor": {
+      "label": "October · Armor",
+      "letter": "O",
+      "job": "Bulletproof the back and core.",
+      "rules": "Positions and control, not load or burn. Every day touches decompression, hinge quality, or anti-movement core. Nothing hurts, ever — muscle discomfort is fine, anything sharp or nervy means stop and regress. Rotation comes from the hips. The vest stays light all month.",
+      "test": [
+        [
+          "0:00",
+          "Warm-up: cat-camel x8, 90/90 switches, glute bridge x10, bird dog x5/side"
+        ],
+        [
+          "5:00",
+          "Battery, rest between: Front Plank max hold, cap 2:00 · Side Plank max/side, cap 1:30 · Dead Hang max · Single-Leg Glute Bridge max reps/side · hinge quality check, video a 1-arm RDL and watch the spine line"
+        ],
+        [
+          "17:00",
+          "Crocodile Breathing x10. Record everything, including morning back stiffness 1-5."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Hinge",
+        "1": "Rucks",
+        "2": "Brace",
+        "3": "Decompress",
+        "4": "Engine",
+        "5": "Carry",
+        "6": "Roam"
+      },
       "workouts": {
-        "Build": {
-          "main": "Reset + prime (5 min) → 4 rounds: Plyo Push-Up (bench) x6 · KB Swing x12 · Slam Ball Rotational Throw x5/side · Jump Split Squat x4/side stick it → VO2: bike 2 x 45-sec near all-out / 45 easy → breathe.",
-          "ext5": "2 more VO2 rounds.",
-          "ext25": "2nd circuit: box jump combo, explosive TRX row, chest pass, fast carry + 5-min Z2."
+        "Hinge": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: cat-camel x8, Seiza Sit 45 sec, 90/90 switches x6/side"
+            ],
+            [
+              "3:00",
+              "Prime: Glute Bridge 3-sec holds x8, Bird Dog x6/side"
+            ],
+            [
+              "5:00",
+              "4 rounds, controlled: 1-Arm DB RDL, 3-sec lower, x6/side · KB Swing, crisp hip snap, x10 · Sandbag Bear Hug Squat x6 · Dead Bug x6/side"
+            ],
+            [
+              "17:00",
+              "Hamstring floss + couch stretch 45 sec/side"
+            ],
+            [
+              "19:00",
+              "90/90 Breathing x5"
+            ]
+          ],
+          "ext5": "Single-Leg Glute Bridge x8/side + Dead Hang 30 sec, twice.",
+          "ext25": "Turkish Get-Up practice, light bell, 3/side slow. Then 8 min Zone 2."
         },
-        "Miles": {
-          "main": "3-min build → 14-min fartlek: 8 x 30-sec quick / 75-sec easy jog → walk down. Run tall, run like a QB.",
-          "ext5": "4 x 15-sec strides at 85-90%.",
-          "ext25": "Add 15-min Z2 tail + full lower stretch."
+        "Rucks": {
+          "steps": [
+            [
+              "0:00",
+              "20-min vest walk, 15-20 lb"
+            ],
+            [
+              "18:00",
+              "2 min of floor resets: cat-camel, child's pose"
+            ]
+          ],
+          "office": true,
+          "tip": "The workout is posture: tall spine, ribs down, brisk arms.",
+          "ext5": "Dead Hang 3 x 30 sec when you get home.",
+          "ext25": "Extend to 45 min, or add an evening 20-min walk."
         },
-        "Linear": {
-          "main": "Reset (4 min) → 14-min rotation 40/20: Explosive Floor Press x6 · KB Swing x12 · Explosive Step-Up x5/side · Fast Pallof press-outs x8/side → down-shift.",
-          "ext5": "MB overhead slams + fast sandbag carry x2.",
-          "ext25": "Pump block + 6 x 20/10 bike sprints."
+        "Brace": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: cat-camel x8, Spinal Engine Crawl 30 sec each way"
+            ],
+            [
+              "3:00",
+              "Prime: Glute Bridge x10, Band Pull-Apart x15"
+            ],
+            [
+              "5:00",
+              "14-min circuit, about 4 rounds: Pallof Press 3-sec holds x8/side · Suitcase Carry 20 steps/side · Side Plank with Row x6/side · Stir-the-Pot x6/direction"
+            ],
+            [
+              "17:00",
+              "Down-shift: Crocodile Breathing x8, Seiza Sit 60 sec"
+            ]
+          ],
+          "ext5": "Long-hold yielding isometrics: Split Squat bottom hold 30-45 sec/side + Glute Bridge hold 60 sec. Near-max stillness, normal breathing.",
+          "ext25": "Second circuit, 3 rounds: Half-Kneeling Chop x8/side, Farmer Carry 40 sec, Ab Wheel short-range x6. Then 8 min Zone 2."
         },
-        "Antidote": {
-          "main": "Dynamic flow: breathing → hip switches → hip flexor → T-spine → world's greatest → MOVEMENT SKILLS 4 min (high knee skip, lateral skip, carioca, backpedal, shuffle) → fast dead bugs, bird dog, side plank → dead hangs + box breathing.",
-          "ext5": "Pogo hops 3x20 + eyes-closed balance 30s/side.",
-          "ext25": "Footwork ladder block + slow stretch repeat."
+        "Decompress": {
+          "steps": [
+            [
+              null,
+              "90/90 breathing, feet on the wall"
+            ],
+            [
+              null,
+              "Cat-camel, spinal engine crawl"
+            ],
+            [
+              null,
+              "Dead Hang 3 x 30 sec, spread through the flow"
+            ],
+            [
+              null,
+              "Hip switches, half-kneeling hip flexor, adductor rock"
+            ],
+            [
+              null,
+              "V-stance t-spine rotations, child's pose with side reach"
+            ],
+            [
+              null,
+              "Box breathing x5"
+            ]
+          ],
+          "tip": "The deepest recovery day of the week. 60-90 sec per position.",
+          "ext5": "One more hang + 60-sec deep squat hold, assisted is fine.",
+          "ext25": "Repeat the whole flow, then a 10-min walk."
         },
         "Engine": {
-          "main": "THE NORWEGIAN NOD. Pick: A) bike 3 x 3-min hard / 2-min easy · B) same on foot · C) 10 x 40-sec fast bodyweight cycle / 20 rest.",
-          "ext5": "One more 3-min rep = true 4x4.",
-          "ext25": "Full recovery, then 15-min Z2 + stretch."
+          "steps": [
+            [
+              "A",
+              "Bike: 3 min easy, 14 min Zone 2 with a 15-sec pickup every 2 min, 3 min down."
+            ],
+            [
+              "B",
+              "Vest walk: 20 min brisk, light vest, 10-15 lb this month."
+            ],
+            [
+              "C",
+              "Rope: 10 rounds of 30 sec easy rhythm / 30 sec march."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "ext5": "5 x 20-sec quick / 40 easy on the bike.",
+          "ext25": "20-min Zone 2 spin + hip flexor and hamstring stretch."
         },
-        "Lateral": {
-          "main": "Reset (4 min) → 14-min circuit: Lateral Bound to Stick x4/side · 1-Arm DB Push Press x5/side · Slam Ball Side Toss x5/side · Fast Suitcase Carry 20 steps/side → down-shift.",
-          "ext5": "SL KB swings + explosive TRX rows x2.",
-          "ext25": "2nd circuit + Tabata bike 20/10 x8."
+        "Carry": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: cat-camel x8, Side-to-Side Rockers 60 sec"
+            ],
+            [
+              "3:00",
+              "Prime: Glute Bridge x10, Lateral Band Walk x10/direction"
+            ],
+            [
+              "5:00",
+              "Carry ladder, 3 rounds, tall and braced: Farmer Carry 40 sec · Suitcase Carry 30 sec/side · Sandbag Bear Hug Carry 30 sec · 60 sec walking rest"
+            ],
+            [
+              "17:00",
+              "Goblet Squat, light, 3-sec lower, x8 x2"
+            ],
+            [
+              "19:00",
+              "90/90 Breathing x5"
+            ]
+          ],
+          "ext5": "One more ladder round with a heavier suitcase.",
+          "ext25": "Turkish Get-Up x3/side + Side Plank series, then 8 min Zone 2."
         },
         "Roam": {
-          "main": "Pick: A) ruck 20-25 lb + 4 brisk surges (never run in the vest) · B) genuinely easy Z2 spin · C) 20+ min sport or play (counts, resets after).",
-          "ext5": "World's greatest + dead hangs.",
-          "ext25": "45-min ruck. Easy volume, Sunday is coming."
+          "steps": [
+            [
+              "A",
+              "Ruck: light this month."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2."
+            ],
+            [
+              "C",
+              "Play: 20+ min with the kids."
+            ]
+          ],
+          "pick": true,
+          "tip": "End every Saturday this month with 2 min of cat-camel and child's pose. The back keeps score.",
+          "ext5": "World's Greatest Stretch x4/side + Dead Hang 2 x 30 sec.",
+          "ext25": "45-min easy ruck or a second walk."
         }
       }
     },
-    "Recovery": {
-      "tempo": "Recovery week. Easy 20s only. The streak lives, the intensity naps.",
+    "Legs": {
+      "label": "November · Legs",
+      "letter": "N",
+      "job": "Lower body strength.",
+      "rules": "A loading month. Pick weights that make the last 2 reps honest at RPE 7-8, log them, and beat the logbook weekly. All lower body work unilateral-dominant, zero axial loading. Knees track over toes, heels stay honest. Vest on step-ups and carries, never airborne.",
+      "test": [
+        [
+          "0:00",
+          "Warm-up: 90/90 switches, glute bridge x10, bodyweight split squat x6/side, leg swings"
+        ],
+        [
+          "5:00",
+          "Battery, rest between: RFE Split Squat max quality reps/side at a fixed DB pair, write the weight and use it both tests · Wall Sit max hold · Single-Leg RDL balance, 5 reps/side, count the wobbles · 20 Goblet Squats for time at a fixed bell"
+        ],
+        [
+          "17:00",
+          "Couch stretch 45 sec/side + 90/90 Breathing x5. Record all numbers."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Build",
+        "1": "Miles",
+        "2": "Drive",
+        "3": "Antidote",
+        "4": "Engine",
+        "5": "Lunge",
+        "6": "Roam"
+      },
       "workouts": {
-        "*": {
-          "main": "Pick any: Antidote flow · 20-min Z2 walk/ruck (light) · easy spin · easy play with the kids. Emergency 20 cap doesn't apply this week.",
-          "ext5": "Extra stretch or dead hangs.",
-          "ext25": "Longer easy walk. That's it. Recover."
+        "Build": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: 90/90 switches x6/side, Seiza Sit 45 sec, leg swings"
+            ],
+            [
+              "3:00",
+              "Prime: Glute Bridge 3-sec holds x8, Lateral Band Walk x10/direction"
+            ],
+            [
+              "5:00",
+              "4 rounds: DB RFE Split Squat x6/side · DB Hip Thrust, shoulders on a bench, x10 · KB Goblet Squat x8 · Dead Bug x5/side"
+            ],
+            [
+              "17:00",
+              "Standing Calf Raise, slow, off a step, x12 x2"
+            ],
+            [
+              "19:00",
+              "90/90 Breathing x5"
+            ]
+          ],
+          "ext5": "Wall Sit 45 sec + Single-Leg Calf Raise x10/side, twice.",
+          "ext25": "Second circuit, 3 rounds: Step-Up (vest ok) x8/side, 1-Arm DB RDL x8/side, Farmer Carry 40 sec. Then 8 min Zone 2."
+        },
+        "Miles": {
+          "steps": [
+            [
+              "0:00",
+              "Walk out"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 run"
+            ],
+            [
+              "18:00",
+              "Walk down"
+            ]
+          ],
+          "office": true,
+          "tip": "Legs will be heavy from Sunday; slow is the assignment.",
+          "ext5": "Core minute-mover: side plank, dead bug, bird dog.",
+          "ext25": "40 min of Zone 2 total + quad and calf stretch."
+        },
+        "Drive": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: cat-camel x8, 90/90 switches x6/side"
+            ],
+            [
+              "3:00",
+              "Prime: Glute Bridge x10, Clamshells x12/side"
+            ],
+            [
+              "5:00",
+              "4 rounds: 1-Arm DB RDL x6/side · KB Swing x12 · Single-Leg Glute Bridge x8/side · Pallof Press x8/side"
+            ],
+            [
+              "17:00",
+              "Hamstring Walkout x8 + Adductor Rock x8/side"
+            ],
+            [
+              "19:00",
+              "Crocodile Breathing x8"
+            ]
+          ],
+          "ext5": "Sandbag Bear Hug Carry 40 sec x2.",
+          "ext25": "Second circuit, 3 rounds: Sandbag Bear Hug Squat x8, Suitcase Carry 30 sec/side, Bird Dog x6/side. Then 8 min Zone 2."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "90/90 breathing, hip switches"
+            ],
+            [
+              null,
+              "Half-kneeling hip flexor 60 sec/side, couch stretch 45 sec/side"
+            ],
+            [
+              null,
+              "Adductor rock, pigeon 60 sec/side"
+            ],
+            [
+              null,
+              "V-stance t-spine rotations"
+            ],
+            [
+              null,
+              "Core: dead bug, side plank. Box breathing."
+            ]
+          ],
+          "tip": "The standard flow, with double time on hips.",
+          "ext5": "Dead Hang 3 x 30 sec.",
+          "ext25": "Repeat at half tempo, then a 10-min walk."
+        },
+        "Engine": {
+          "steps": [
+            [
+              "A",
+              "Bike: Zone 2 with pickups."
+            ],
+            [
+              "B",
+              "Vest walk: brisk, 15-20 lb."
+            ],
+            [
+              "C",
+              "Rope: 40/20 x10."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "Keep it honest but leave the legs something for Friday.",
+          "ext5": "5 x 20/40 on the bike.",
+          "ext25": "20-min Zone 2 spin + stretch."
+        },
+        "Lunge": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: Side-to-Side Rockers 60 sec, Bow Corner Stretch 30 sec/side"
+            ],
+            [
+              "2:00",
+              "Prime: Lateral Band Walk x10/direction, leg swings, Pogo Hops x15"
+            ],
+            [
+              "4:00",
+              "14-min circuit, about 4 rounds: DB Lateral Lunge x6/side · Cossack Squat x5/side · Step-Up, vest ok, drive tall, x6/side · Side Plank 30 sec/side"
+            ],
+            [
+              "18:00",
+              "Down-shift: 90/90 Breathing x5, couch stretch 30 sec/side"
+            ]
+          ],
+          "ext5": "Long-hold iso block: Wall Sit 2 x 60 sec, near-max by the end, + Split Squat bottom hold 30 sec/side.",
+          "ext25": "Second circuit, 3 rounds: Curtsy Lunge x6/side, Single-Leg RDL x6/side, Farmer Carry 40 sec. Then 8 min Zone 2."
+        },
+        "Roam": {
+          "steps": [
+            [
+              "A",
+              "Ruck: 20 min, vest."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2."
+            ],
+            [
+              "C",
+              "Play: 20+ min with the kids."
+            ]
+          ],
+          "pick": true,
+          "tip": "Legs earned an easy one.",
+          "ext5": "World's Greatest Stretch x4/side + Dead Hang 2 x 30 sec.",
+          "ext25": "45-min ruck. Easy volume only."
+        }
+      }
+    },
+    "Antidote": {
+      "label": "December · Antidote",
+      "letter": "D",
+      "job": "Mobility, flexibility, desk reversal.",
+      "rules": "Positions over reps, breath over effort. Sink into holds, exhale into range. Two light strength touches a week keep November's legs and the upper body awake, nothing more. Every workout this month works in a hotel room or the in-laws' living room.",
+      "test": [
+        [
+          "0:00",
+          "Warm-up: 5-min easy walk or march + cat-camel x8"
+        ],
+        [
+          "5:00",
+          "Battery, no warm-up cheating between: standing toe touch, fingertips-to-floor · back-scratch reach both sides, hand gap in inches · seiza tolerance, time to discomfort, cap 3:00 · deep squat hold, heels down, cap 2:00 · 90/90 hip switch quality, video 5 reps"
+        ],
+        [
+          "17:00",
+          "Box Breathing x5. Record everything, plus morning stiffness 1-5."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Flow",
+        "1": "Walk",
+        "2": "Hips",
+        "3": "Spine",
+        "4": "Engine",
+        "5": "Balance",
+        "6": "Roam"
+      },
+      "workouts": {
+        "Flow": {
+          "steps": [
+            [
+              "0:00",
+              "Long flow, 60-90 sec each: 90/90 breathing · cat-camel · World's Greatest · hip switches · adductor rock · V-stance rotations"
+            ],
+            [
+              "10:00",
+              "Light strength, 3 easy rounds: Push-Up x8 · Bodyweight Split Squat x8/side · Glute Bridge x12 · Dead Bug x6/side"
+            ],
+            [
+              "17:00",
+              "Child's pose with side reach + Box Breathing x5"
+            ]
+          ],
+          "ext5": "Dead Hang 3 x 30 sec, or a doorframe lean stretch if you're travelling.",
+          "ext25": "A 20-min walk after, ideally with family in tow."
+        },
+        "Walk": {
+          "steps": [
+            [
+              "0:00",
+              "20-min brisk walk, vest optional and light"
+            ],
+            [
+              "18:00",
+              "2 min of floor resets: cat-camel, child's pose, 90/90 breathing"
+            ]
+          ],
+          "office": true,
+          "tip": "That's it. That's the workout. December respects your calendar.",
+          "ext5": "Hip flexor stretch 60 sec/side.",
+          "ext25": "A second walk after dinner. Holiday food deserves it."
+        },
+        "Hips": {
+          "steps": [
+            [
+              null,
+              "90/90 breathing, slow hip switches x8/side"
+            ],
+            [
+              null,
+              "Half-kneeling hip flexor 90 sec/side, couch stretch 60 sec/side"
+            ],
+            [
+              null,
+              "Adductor rock x10/side, pigeon 90 sec/side"
+            ],
+            [
+              null,
+              "Cossack hold 45 sec/side, deep squat hold 60 sec"
+            ],
+            [
+              null,
+              "Glute bridge x12, box breathing"
+            ]
+          ],
+          "tip": "60-120 sec per position, clock running.",
+          "ext5": "One more round of the two tightest positions.",
+          "ext25": "Repeat the series at half tempo, then a 10-min walk."
+        },
+        "Spine": {
+          "steps": [
+            [
+              null,
+              "Crocodile breathing x10, slow cat-camel x10"
+            ],
+            [
+              null,
+              "T-spine rotations x10/side, thread-the-needle 60 sec/side"
+            ],
+            [
+              null,
+              "Bow corner stretch 45 sec/side, wall slides x10"
+            ],
+            [
+              null,
+              "Prone swimmer reach x8, open-book 60 sec/side"
+            ],
+            [
+              null,
+              "Spinal engine crawl 60 sec, dead hang, box breathing"
+            ]
+          ],
+          "tip": "60-120 sec per position.",
+          "ext5": "Band Pull-Apart x20 + wall slides x10.",
+          "ext25": "Repeat, then a 10-min walk."
+        },
+        "Engine": {
+          "steps": [
+            [
+              "A",
+              "Zone 2 bike spin."
+            ],
+            [
+              "B",
+              "Brisk 20-min walk."
+            ],
+            [
+              "C",
+              "Rope at conversation rhythm, 30/30 x10."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "All genuinely easy this month. The engine idles in December and roars in February.",
+          "ext5": "5 gentle pickups, 15 sec each.",
+          "ext25": "Extend the walk to 45 min."
+        },
+        "Balance": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: ankle circles, calf stretch 45 sec/side, Tibialis Raise x15, toe splay"
+            ],
+            [
+              "4:00",
+              "Balance block, 2 rounds: single-leg stand eyes closed 30 sec/side · Single-Leg RDL reach x6/side · heel-to-toe beam walk 10 steps · Backward Walk 20 steps · tip-toe walk 20 steps"
+            ],
+            [
+              "12:00",
+              "Light core: Dead Bug x8/side, Side Plank 30 sec/side, Bird Dog 3-sec holds x6/side"
+            ],
+            [
+              "17:00",
+              "Seiza-to-toe-sit rocks + Box Breathing x5"
+            ]
+          ],
+          "ext5": "Pogo Hops 2 x 15, soft and springy.",
+          "ext25": "The full hip series from Tuesday, then a 10-min walk."
+        },
+        "Roam": {
+          "steps": [
+            [
+              "A",
+              "Ruck: 20 min, light."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2."
+            ],
+            [
+              "C",
+              "Play: 20+ min outdoors."
+            ]
+          ],
+          "pick": true,
+          "tip": "Snow counts: sledding at effort, shovelling with hinge form, or a cold brisk family walk.",
+          "ext5": "World's Greatest Stretch x4/side.",
+          "ext25": "A long family walk. It's December; presence is the program."
+        }
+      }
+    },
+    "Push/Pull": {
+      "label": "January · Push/Pull",
+      "letter": "J",
+      "job": "Upper body strength.",
+      "rules": "Loading month, RPE 7-8 on work sets, log the weights, beat the logbook. No overhead barbell anything, ever — DB and half-kneeling patterns keep the spine honest. Push day, pull day, then a density day that mixes both. Pull-ups are the north star: track total quality reps per session.",
+      "test": [
+        [
+          "0:00",
+          "Warm-up: band pull-aparts x15, wall slides x10, easy push-ups x8, scap pulls x8"
+        ],
+        [
+          "5:00",
+          "Battery, full rest between: max quality push-ups in one set, full range, no worm · max pull-ups, note the band if assisted · DB Floor Press max reps at a fixed pair, write the weight · TRX Row max reps, feet at a fixed marker"
+        ],
+        [
+          "17:00",
+          "Bow corner stretch + crocodile breathing. Record the numbers and the tape: chest, arms flexed."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Press",
+        "1": "Miles",
+        "2": "Pull",
+        "3": "Antidote",
+        "4": "Engine",
+        "5": "Pump",
+        "6": "Roam"
+      },
+      "workouts": {
+        "Press": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: cat-camel x8, V-stance rotations x6/side"
+            ],
+            [
+              "3:00",
+              "Prime: Band Pull-Apart x15, Wall Slide x10, easy Push-Up x6"
+            ],
+            [
+              "5:00",
+              "4 rounds: DB Floor Press x8 · Half-Kneeling 1-Arm DB Press x6/side · Push-Up, vest ok, 2-sec lower, x8 · Pallof Press x8/side"
+            ],
+            [
+              "17:00",
+              "Triceps: Band Pressdown x15 x2"
+            ],
+            [
+              "19:00",
+              "Crocodile Breathing x8"
+            ]
+          ],
+          "ext5": "Push-Up burnout, max minus 2, + Front Plank 45 sec.",
+          "ext25": "Second circuit, 3 rounds: Incline Push-Up feet up x8, DB Skull Crusher on the floor x10, DB Lateral Raise x12. Then 8 min Zone 2."
+        },
+        "Miles": {
+          "steps": [
+            [
+              "0:00",
+              "Walk out, or onto the pad"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 — treadmill, walking pad, or a brisk vest walk if the sidewalks are ice"
+            ],
+            [
+              "18:00",
+              "Walk down"
+            ]
+          ],
+          "office": true,
+          "tip": "January in Michigan gets no vote on whether this happens.",
+          "ext5": "Core minute-mover.",
+          "ext25": "40 min of Zone 2 total + stretch."
+        },
+        "Pull": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: cat-camel x8, thread-the-needle x5/side"
+            ],
+            [
+              "3:00",
+              "Prime: Scap Pull x8, Band Pull-Apart x15, Dead Hang 20 sec"
+            ],
+            [
+              "5:00",
+              "4 rounds: Pull-Up or band-assisted x4-6 · TRX Row x10 · 1-Arm DB Row x8/side · Dead Bug x5/side"
+            ],
+            [
+              "17:00",
+              "Biceps: DB Curl x10 x2"
+            ],
+            [
+              "19:00",
+              "Dead Hang 30 sec + Box Breathing x4"
+            ]
+          ],
+          "ext5": "Rear Delt Fly x12 + band Face Pull x15, twice.",
+          "ext25": "Second circuit, 3 rounds: Chest-Supported DB Row x10, Hammer Curl x10, Suitcase Carry 30 sec/side. Then 8 min Zone 2."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "Crocodile breathing, cat-camel"
+            ],
+            [
+              null,
+              "V-stance rotations, bow corner stretch 60 sec/side"
+            ],
+            [
+              null,
+              "Wall slides, open-book 60 sec/side, thread-the-needle"
+            ],
+            [
+              null,
+              "Hip switches, core block"
+            ],
+            [
+              null,
+              "Dead hang, box breathing"
+            ]
+          ],
+          "tip": "The standard flow, with double time upstairs.",
+          "ext5": "Band Pull-Apart x20 + wall slide x10.",
+          "ext25": "Repeat at half tempo, then a 10-min walk."
+        },
+        "Engine": {
+          "steps": [
+            [
+              "A",
+              "Bike: Zone 2 with 15-sec pickups every 2 min."
+            ],
+            [
+              "B",
+              "Rope: 40/20 x10."
+            ],
+            [
+              "C",
+              "Vest walk: brisk, with surges."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "Middle gear — February is the cardio month, this is upkeep.",
+          "ext5": "5 x 20/40 on the bike.",
+          "ext25": "20-min Zone 2 spin + stretch."
+        },
+        "Pump": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: cat-camel, band pull-aparts, easy push-ups"
+            ],
+            [
+              "3:00",
+              "14-min density block, alternate A and B, count total rounds. A) Push-Up x10 + TRX Row x10. B) Half-Kneeling DB Press x6/side + DB Curl x8. Minimal rest, quality floor."
+            ],
+            [
+              "17:00",
+              "Finisher: DB Lateral Raise x12, Band Triceps Pressdown x15, Band Curl x15"
+            ],
+            [
+              "19:00",
+              "Bow corner stretch + 5 deep exhales"
+            ]
+          ],
+          "ext5": "One more density round of each.",
+          "ext25": "Full arm block: 3 rounds of curls, skull crushers, lateral raises. Then 8 min Zone 2."
+        },
+        "Roam": {
+          "steps": [
+            [
+              "A",
+              "Ruck: 20 min, vest."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2."
+            ],
+            [
+              "C",
+              "Play: 20+ min."
+            ]
+          ],
+          "pick": true,
+          "tip": "Upper body is toast and the legs barely worked. A ruck fits perfectly.",
+          "ext5": "World's Greatest Stretch x4/side + Dead Hang 2 x 30 sec.",
+          "ext25": "45-min ruck."
+        }
+      }
+    },
+    "VO2": {
+      "label": "February · VO2",
+      "letter": "F",
+      "job": "Raise the cardio ceiling.",
+      "rules": "Three hard days a week — Sunday, Thursday, Friday — and everything else supports recovery. Hard means genuinely hard: the 4x4s should feel sustainable-barely. Protect sleep like it's a training day, because this month it is. Resting heart rate up 10+ or feeling fried? Downgrade to Zone 2 and don't apologise.",
+      "test": [
+        [
+          "0:00",
+          "Progressive warm-up on the fan bike, 3 x 15-sec builds"
+        ],
+        [
+          "6:00",
+          "10-min max calorie or distance test on the fan bike. Even pacing beats hero starts. Record calories or distance."
+        ],
+        [
+          "16:00",
+          "Easy spin down + 90/90 breathing. Also record this morning's resting heart rate and your 1-min heart rate recovery."
+        ]
+      ],
+      "dayTypes": {
+        "0": "4x4",
+        "1": "Circuit",
+        "2": "Steel",
+        "3": "Antidote",
+        "4": "Surge",
+        "5": "Tabata",
+        "6": "Roam"
+      },
+      "workouts": {
+        "4x4": {
+          "steps": [
+            [
+              "0:00",
+              "Progressive build on the fan bike"
+            ],
+            [
+              "4:00",
+              "3 x 3 min hard at RPE 8.5, sustainable-barely / 2 min easy spin"
+            ],
+            [
+              "18:00",
+              "Easy spin + 90/90 Breathing x5"
+            ]
+          ],
+          "tip": "The compressed Norwegian protocol.",
+          "ext5": "The fourth rep — that makes it a true 4x4.",
+          "ext25": "After full recovery, 15 min Zone 2 + hip and hamstring stretch."
+        },
+        "Circuit": {
+          "steps": [
+            [
+              "0:00",
+              "3-min march warm-up"
+            ],
+            [
+              "3:00",
+              "10 rounds of 40 sec work / 20 sec rest, cycling: 6 squats · 4 push-ups · 4 reverse lunges/side · run in place"
+            ],
+            [
+              "18:00",
+              "2 min of exhale-heavy breathing"
+            ]
+          ],
+          "office": true,
+          "ext5": "2 more rounds + side plank 30 sec/side.",
+          "ext25": "A 20-min brisk vest walk after work."
+        },
+        "Steel": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: cat-camel, glute bridge x10, band pull-aparts x15"
+            ],
+            [
+              "4:00",
+              "14-min circuit, about 4 rounds: DB Floor Press x8 · KB Goblet Squat x8 · TRX Row x10 · Pallof Press x8/side"
+            ],
+            [
+              "18:00",
+              "Down-shift: crocodile breathing x8"
+            ]
+          ],
+          "ext5": "Farmer Carry 40 sec x2.",
+          "ext25": "Second circuit: 1-Arm DB RDL, Half-Kneeling Press, Dead Bug. Then 8 min of genuinely easy spin."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "90/90 breathing, cat-camel, seiza"
+            ],
+            [
+              null,
+              "Hip switches, half-kneeling hip flexor, adductor rock"
+            ],
+            [
+              null,
+              "T-spine rotations, World's Greatest"
+            ],
+            [
+              null,
+              "Core: dead bug, bird dog, side plank"
+            ],
+            [
+              null,
+              "Spinal engine crawl, box breathing"
+            ]
+          ],
+          "tip": "A recovery day wearing a mobility costume. Keep the heart rate in the basement.",
+          "ext5": "Dead Hang 3 x 30 sec.",
+          "ext25": "Repeat at half tempo + a 10-min walk."
+        },
+        "Surge": {
+          "steps": [
+            [
+              "A",
+              "Bike, if WFH-flexed or garage before work: 4-min build, then 10 x 30 sec hard / 30 sec easy, spin down."
+            ],
+            [
+              "B",
+              "Rope: the same 30/30 structure, 10 rounds, fast rhythm on the work intervals."
+            ],
+            [
+              "C",
+              "Bodyweight: 30/30 x10, alternating fast squat-to-stand and mountain climbers."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "ext5": "3 more 30/30s.",
+          "ext25": "After recovery, 15 min Zone 2 + stretch."
+        },
+        "Tabata": {
+          "steps": [
+            [
+              "0:00",
+              "Warm-up build on bike or rope"
+            ],
+            [
+              "4:00",
+              "Tabata: 20 sec very hard / 10 sec off x8, bike or rope"
+            ],
+            [
+              "8:00",
+              "Easy spin recovery"
+            ],
+            [
+              "12:00",
+              "Light strength, 2 easy rounds: Push-Up x8 · Split Squat x6/side · Dead Bug x6/side"
+            ],
+            [
+              "18:00",
+              "Down-shift breathing"
+            ]
+          ],
+          "ext5": "A second Tabata after 2 min of full rest.",
+          "ext25": "15 min Zone 2 + full stretch. In cruise week, the Tabata becomes 8 rounds of easy rhythm."
+        },
+        "Roam": {
+          "steps": [
+            [
+              "A",
+              "Spin: truly easy Zone 2."
+            ],
+            [
+              "B",
+              "Walk: 20 min, no vest."
+            ],
+            [
+              "C",
+              "Play: 20+ min with the kids."
+            ]
+          ],
+          "pick": true,
+          "tip": "Three hard days already happened this week. Recovery is where the ceiling actually rises.",
+          "ext5": "World's Greatest Stretch x4/side.",
+          "ext25": "A long easy walk, no vest."
+        }
+      }
+    },
+    "Strong": {
+      "label": "March · Strong",
+      "letter": "M",
+      "job": "Total-body strength. Load PRs.",
+      "rules": "The heaviest month of the year. Work sets at RPE 7-8, rest taken deliberately — this month, rest between sets is encouraged and density comes second to load. Log every weight. Beat the logbook weekly. Spinal rules never bend: no axial loading, unilateral lower, anti-movement core.",
+      "test": [
+        [
+          "0:00",
+          "Warm-up: full reset series + light ramp sets"
+        ],
+        [
+          "5:00",
+          "Battery, full rest between: KB Goblet Squat max reps at your heaviest bell, write it · DB Floor Press max reps at a fixed heavy pair · Weighted Push-Up max reps, note the vest load · Farmer Carry max distance at a fixed heavy pair, cap 90 sec"
+        ],
+        [
+          "17:00",
+          "Down-shift breathing. Record everything."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Build",
+        "1": "Miles",
+        "2": "Linear",
+        "3": "Antidote",
+        "4": "Engine",
+        "5": "Lateral",
+        "6": "Roam"
+      },
+      "workouts": {
+        "Build": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: 90/90 switches, World's Greatest x3/side"
+            ],
+            [
+              "3:00",
+              "Prime: Glute Bridge x10, Band Pull-Apart x15, a light ramp set of each lift"
+            ],
+            [
+              "5:00",
+              "3 heavy rounds, rest as needed: KB Goblet Squat x6 heavy · Weighted Push-Up, vest, x6-8 · TRX Row, feet forward, hard angle, x8 · Turkish Get-Up x2/side"
+            ],
+            [
+              "18:00",
+              "90/90 Breathing x5"
+            ]
+          ],
+          "ext5": "Sandbag Bear Hug Carry heavy 30 sec x2.",
+          "ext25": "Second block, 3 rounds: DB Hip Thrust heavy x8, Pull-Up ladder 1-2-3, Suitcase Carry heavy 30 sec/side. Then 5 min Zone 2."
+        },
+        "Miles": {
+          "steps": [
+            [
+              "0:00",
+              "Walk out"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 run"
+            ],
+            [
+              "18:00",
+              "Walk down"
+            ]
+          ],
+          "office": true,
+          "tip": "March sidewalks are a lottery; the walking pad counts the same.",
+          "ext5": "Core minute-mover.",
+          "ext25": "40 min of Zone 2 + stretch."
+        },
+        "Linear": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: seiza, spinal engine crawl, glute bridge, ramp sets"
+            ],
+            [
+              "4:00",
+              "3 heavy rounds, rest deliberate: DB Floor Press x6 heavy · 1-Arm DB RDL x6/side heavy · DB RFE Split Squat x6/side · Pallof Press 3-sec holds x8/side"
+            ],
+            [
+              "18:00",
+              "Crocodile breathing + bow corner stretch"
+            ]
+          ],
+          "ext5": "Long-hold iso: Split Squat bottom hold 30 sec/side + Push-Up bottom hold, two inches off the floor, 15-20 sec x2. Tendon insurance for a heavy month.",
+          "ext25": "Pump block: DB Curl x10, Band Pressdown x15, Lateral Raise x12, 3 rounds. Then 8 min Zone 2."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "90/90 breathing, cat-camel"
+            ],
+            [
+              null,
+              "Hip switches, half-kneeling hip flexor, couch stretch"
+            ],
+            [
+              null,
+              "T-spine rotations, open-book, World's Greatest"
+            ],
+            [
+              null,
+              "Core: dead bug, bird dog, side plank"
+            ],
+            [
+              null,
+              "Spinal engine crawl, box breathing"
+            ]
+          ],
+          "tip": "Heavy months need this day the most. Don't skip positions to check a box.",
+          "ext5": "Dead Hang 3 x 30 sec.",
+          "ext25": "Repeat the flow + a 10-min walk."
+        },
+        "Engine": {
+          "steps": [
+            [
+              "A",
+              "Bike: Zone 2 with pickups."
+            ],
+            [
+              "B",
+              "Rope: 40/20 x10."
+            ],
+            [
+              "C",
+              "Vest walk: brisk."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "Maintenance gear — the strength days are the story this month.",
+          "ext5": "5 x 20/40 on the bike.",
+          "ext25": "20-min Zone 2 + stretch."
+        },
+        "Lateral": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: rockers, bow corner, lateral band walk, ramp sets"
+            ],
+            [
+              "4:00",
+              "3 heavy rounds, rest deliberate: DB Lateral Lunge x6/side heavy · 1-Arm DB Push Press x5/side · Chest-Supported DB Row x8 heavy · Sandbag Rotational Lift x6/side"
+            ],
+            [
+              "18:00",
+              "90/90 breathing + seiza"
+            ]
+          ],
+          "ext5": "Cossack Squat x5/side + Side Plank 30 sec/side.",
+          "ext25": "Second block, 3 rounds: Step-Up heavy with vest x6/side, Half-Kneeling Chop x8/side, Farmer Carry heavy 40 sec. Then 8 min Zone 2."
+        },
+        "Roam": {
+          "steps": [
+            [
+              "A",
+              "Ruck: 20 min, vest."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2."
+            ],
+            [
+              "C",
+              "Play: 20+ min."
+            ]
+          ],
+          "pick": true,
+          "tip": "The iron rests on Saturdays.",
+          "ext5": "World's Greatest Stretch x4/side + Dead Hang 2 x 30 sec.",
+          "ext25": "45-min ruck, vest up to 25 lb by now if the ramp held."
+        }
+      }
+    },
+    "Rotation": {
+      "label": "April · Rotation",
+      "letter": "A",
+      "job": "Rotational power, fast hands, lateral movement.",
+      "rules": "All rotation is hip-driven with a braced lumbar. Coil the hips, stay tall, let the back transmit and never generate. Throws are max intent, low volume, full recovery. Court time counts as a sport swap any day, and Saturday becomes Court day when open play is on.",
+      "test": [
+        [
+          "0:00",
+          "Warm-up: hip switches, rockers, lateral shuffles, pogo hops, 3 easy tosses/side"
+        ],
+        [
+          "6:00",
+          "Battery, full rest between: Med Ball Side Toss for distance x3/side, record best each side · Lateral Bound and Stick distance x3/side · Wall Hands test, 30 sec of fast wall volleys, count clean touches"
+        ],
+        [
+          "16:00",
+          "Easy walk + 90/90 breathing. Record all numbers, note the left/right gaps."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Coil",
+        "1": "Miles",
+        "2": "Hands",
+        "3": "Antidote",
+        "4": "Engine",
+        "5": "Chop",
+        "6": "Court"
+      },
+      "workouts": {
+        "Coil": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: 90/90 switches, rockers, spinal engine crawl"
+            ],
+            [
+              "3:00",
+              "Prime: pogo hops x20, lateral shuffle 5 yds x4, easy toss ramp-up"
+            ],
+            [
+              "5:00",
+              "4 rounds, full intent and full recovery: Slam Ball Side Toss into a wall x5/side · KB Swing x10 · Med Ball Scoop Toss x5/side · Jump Split Squat x4/side, stick it"
+            ],
+            [
+              "17:00",
+              "Fast Suitcase Carry 20 steps/side x2"
+            ],
+            [
+              "19:00",
+              "90/90 breathing x5"
+            ]
+          ],
+          "ext5": "Med Ball Chest Pass x8 + Broad Jump and stick x3, twice.",
+          "ext25": "Second block, 3 rounds: Single-Leg KB Swing x5/side, Explosive TRX Row x8, Slam Ball Overhead Slam x6. Then 5 min Zone 2."
+        },
+        "Miles": {
+          "steps": [
+            [
+              "0:00",
+              "Walk out"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 run"
+            ],
+            [
+              "14:00",
+              "4 x 15-sec strides at 85%"
+            ],
+            [
+              "18:00",
+              "Walk down"
+            ]
+          ],
+          "office": true,
+          "tip": "Spring is back; use the sidewalks.",
+          "ext5": "2 more strides.",
+          "ext25": "40 min of Zone 2 total + stretch."
+        },
+        "Hands": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: hip switches, rockers, lateral shuffles x4, pogo hops"
+            ],
+            [
+              "4:00",
+              "Quickness, full recovery: 5-10-5 Shuttle x3 · Lateral Bound and Stick x4/side"
+            ],
+            [
+              "10:00",
+              "Wall drills, paddle in hand: wall dinks 3 min continuous, then wall hands battle 4 x 30 sec fast volleys / 30 sec reset"
+            ],
+            [
+              "17:00",
+              "Down-shift: crocodile breathing, bow corner stretch"
+            ]
+          ],
+          "ext5": "2 more wall hands rounds.",
+          "ext25": "Serve targets x30 in the driveway + 5 min of shadow footwork, then stretch."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "Crocodile breathing, cat-camel"
+            ],
+            [
+              null,
+              "V-stance rotations x10/side, open-book 60 sec/side, thread-the-needle"
+            ],
+            [
+              null,
+              "Bow corner, hip switches, half-kneeling hip flexor"
+            ],
+            [
+              null,
+              "Core block, box breathing"
+            ],
+            [
+              null,
+              "Ankle armor: Tibialis Raise x15 + Backward Walk 2 x 20 yds. Bounding month, happy ankles."
+            ]
+          ],
+          "tip": "The standard flow, with double time on rotation.",
+          "ext5": "Dead Hang 3 x 30 sec.",
+          "ext25": "Repeat + a 10-min walk."
+        },
+        "Engine": {
+          "steps": [
+            [
+              "A",
+              "Bike: 4-min build, then 12 x 20 sec strong / 40 sec easy."
+            ],
+            [
+              "B",
+              "Rope: 12 rounds of 20 fast / 40 easy."
+            ],
+            [
+              "C",
+              "Vest walk: brisk 20 with 8 x 20-sec fast-cadence surges."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "Intervals shaped like points: short, sharp, repeat.",
+          "ext5": "4 more rounds.",
+          "ext25": "15 min Zone 2 + hip stretch."
+        },
+        "Chop": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: rockers, bow corner, lateral band walk, clamshells"
+            ],
+            [
+              "4:00",
+              "14-min circuit, about 4 rounds: Half-Kneeling Chop x8/side · Cossack Squat x5/side · Sandbag Rotational Lift x6/side · Copenhagen Plank, short lever, 20 sec/side"
+            ],
+            [
+              "18:00",
+              "Down-shift: 90/90 breathing, seiza"
+            ]
+          ],
+          "ext5": "Suitcase Carry 30 sec/side + Side Plank with Reach-Through 30 sec/side.",
+          "ext25": "Second circuit, 3 rounds: Half-Kneeling Lift low-to-high x8/side, Lateral Lunge x6/side, Pallof Press x8/side. Then 8 min Zone 2."
+        },
+        "Court": {
+          "steps": [
+            [
+              "A",
+              "Open play: 20+ continuous minutes of pickleball counts fully. Bring one constraint from the pickleball program and hold it all session."
+            ],
+            [
+              "B",
+              "No court: the standard Roam menu — ruck, spin, or play with the kids."
+            ]
+          ],
+          "pick": true,
+          "ext5": "2 min of floor resets + World's Greatest Stretch x4/side. Non-negotiable after court time.",
+          "ext25": "Stay for more games. Court time is the program this month."
+        }
+      }
+    },
+    "Glutes + Core": {
+      "label": "May · Glutes + Core",
+      "letter": "M",
+      "job": "Aesthetic lower body and midsection.",
+      "rules": "Aesthetics months run on density and time under tension: moderate loads, minimal rest, chase the pump not the PR. Core stays anti-movement at its base — the discs don't do crunches — but volume goes up. Every glute rep ends with a squeeze you could crack a walnut with.",
+      "test": [
+        [
+          "0:00",
+          "Morning, before food: tape the waist at the navel and hips at the widest, photos front, side and back"
+        ],
+        [
+          "3:00",
+          "Warm-up: hip switches, glute bridge x10, side plank 20 sec/side"
+        ],
+        [
+          "8:00",
+          "Battery, rest between: Single-Leg Glute Bridge max reps/side · Side Plank max hold/side · Hollow Body Hold max, cap 90 sec · Wall Sit max hold"
+        ],
+        [
+          "17:00",
+          "90/90 breathing. Record tape, times, reps."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Thrust",
+        "1": "Miles",
+        "2": "Sculpt",
+        "3": "Antidote",
+        "4": "Engine",
+        "5": "Bridge",
+        "6": "Roam"
+      },
+      "workouts": {
+        "Thrust": {
+          "steps": [
+            [
+              "0:00",
+              "Reset: 90/90 switches, seiza, leg swings"
+            ],
+            [
+              "3:00",
+              "Prime: Glute Bridge 3-sec squeeze x10, Lateral Band Walk x10/direction"
+            ],
+            [
+              "5:00",
+              "4 rounds, short rest: DB Hip Thrust, 3-sec squeeze at the top, x10 · 1-Arm DB RDL x8/side · KB Swing x12 · Dead Bug x6/side"
+            ],
+            [
+              "17:00",
+              "Burnout: Banded Glute Bridge x15 + Clamshells x12/side"
+            ],
+            [
+              "19:00",
+              "90/90 breathing x5"
+            ]
+          ],
+          "ext5": "Single-Leg Hip Thrust x8/side + Side Plank 30 sec/side.",
+          "ext25": "Second circuit, 3 rounds: Step-Up with vest x8/side, Cossack Squat x6/side, Farmer March 40 sec. Then 8 min Zone 2."
+        },
+        "Miles": {
+          "steps": [
+            [
+              "0:00",
+              "Walk out"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 run"
+            ],
+            [
+              "18:00",
+              "Walk down"
+            ]
+          ],
+          "office": true,
+          "tip": "May in Michigan is the payoff month for running. Enjoy it.",
+          "ext5": "Core minute-mover.",
+          "ext25": "40 min of Zone 2 + stretch."
+        },
+        "Sculpt": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: hip switches, glute bridge, lateral band walk"
+            ],
+            [
+              "4:00",
+              "12-min density block, minimal rest, count the rounds: Lateral Lunge x6/side · Single-Leg RDL x6/side · Banded Lateral Walk x8/direction · Curtsy Lunge x6/side"
+            ],
+            [
+              "16:00",
+              "Core block: Hollow Body Hold 20 sec · Side Plank with Hip Dip x8/side · Dead Bug x8/side"
+            ],
+            [
+              "19:00",
+              "Down-shift breathing"
+            ]
+          ],
+          "ext5": "Wall Sit 60 sec + Glute Bridge burnout x20.",
+          "ext25": "Repeat the density block, then 8 min Zone 2."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "90/90 breathing, cat-camel, hip switches"
+            ],
+            [
+              null,
+              "Pigeon and couch stretch, an extra 60 sec each"
+            ],
+            [
+              null,
+              "Adductor rock, t-spine rotations"
+            ],
+            [
+              null,
+              "Core: dead bug, bird dog, side plank"
+            ],
+            [
+              null,
+              "Spinal engine crawl, box breathing"
+            ]
+          ],
+          "tip": "The standard flow. The glutes are earning their keep this month.",
+          "ext5": "Dead Hang 3 x 30 sec.",
+          "ext25": "Repeat + a 10-min walk."
+        },
+        "Engine": {
+          "steps": [
+            [
+              "A",
+              "Bike: 30/30 x10."
+            ],
+            [
+              "B",
+              "Rope: 40/20 x10."
+            ],
+            [
+              "C",
+              "Vest walk: brisk, with surges."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "Intervals keep the metabolism honest during aesthetics season.",
+          "ext5": "4 more rounds.",
+          "ext25": "15 min Zone 2 + stretch."
+        },
+        "Bridge": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: cat-camel, glute bridge, clamshells"
+            ],
+            [
+              "4:00",
+              "12-min circuit, about 4 rounds: Single-Leg Glute Bridge x8/side · Sandbag Bear Hug Squat x8 · Suitcase Carry 30 sec/side · Bird Dog 3-sec holds x6/side"
+            ],
+            [
+              "16:00",
+              "Core finisher: Front Plank 45 sec · Side Plank 30 sec/side · small Hollow Rock x10"
+            ],
+            [
+              "19:00",
+              "90/90 breathing x5"
+            ]
+          ],
+          "ext5": "Banded Glute Bridge x20 + Pallof Press x8/side.",
+          "ext25": "Second circuit, 3 rounds: Hip Thrust x10, Lateral Band Walk x10, Farmer Carry 40 sec. Then 8 min Zone 2."
+        },
+        "Roam": {
+          "steps": [
+            [
+              "A",
+              "Ruck: 20 min, vest."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2."
+            ],
+            [
+              "C",
+              "Play: 20+ min."
+            ]
+          ],
+          "pick": true,
+          "tip": "Rucking with a vest is quietly the best glute accessory in the whole program.",
+          "ext5": "World's Greatest Stretch x4/side.",
+          "ext25": "45-min ruck."
+        }
+      }
+    },
+    "Arms + Abs": {
+      "label": "June · Arms + Abs",
+      "letter": "J",
+      "job": "Aesthetic upper body and midsection.",
+      "rules": "Same aesthetics engine as May: density, time under tension, chase the pump. Arms get direct work three days a week — they've earned it after a year of being accessories. Abs stay disc-safe: hollow work, planks, dead bugs, hanging knee raises, nothing that flexes a loaded lumbar.",
+      "test": [
+        [
+          "0:00",
+          "Morning, before food: tape both arms flexed and the waist at the navel, photos front, side and back"
+        ],
+        [
+          "3:00",
+          "Warm-up: band pull-aparts, easy push-ups, cat-camel"
+        ],
+        [
+          "8:00",
+          "Battery, rest between: DB Curl max reps at a fixed pair, write the weight · max quality push-ups · Hollow Body Hold max, cap 90 sec · Hanging Knee Raise max quality reps"
+        ],
+        [
+          "17:00",
+          "Bow corner stretch + breathing. Record tape and numbers."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Pump",
+        "1": "Miles",
+        "2": "Guns",
+        "3": "Antidote",
+        "4": "Engine",
+        "5": "Core",
+        "6": "Roam"
+      },
+      "workouts": {
+        "Pump": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: cat-camel, band pull-aparts x15, easy push-ups x8"
+            ],
+            [
+              "4:00",
+              "12-min density block, alternating, count the rounds: Push-Up x10 · TRX Row x10 · DB Curl x8 · Band Triceps Pressdown x12"
+            ],
+            [
+              "16:00",
+              "Ab block: Hollow Body Hold 20 sec x2 · Dead Bug x8/side · Side Plank 30 sec/side"
+            ],
+            [
+              "19:00",
+              "Down-shift breathing"
+            ]
+          ],
+          "ext5": "DB Lateral Raise x12 + Rear Delt Fly x12, twice.",
+          "ext25": "A second density block, then 8 min Zone 2."
+        },
+        "Miles": {
+          "steps": [
+            [
+              "0:00",
+              "Walk out"
+            ],
+            [
+              "2:00",
+              "16-min Zone 2 run"
+            ],
+            [
+              "18:00",
+              "Walk down"
+            ]
+          ],
+          "office": true,
+          "tip": "June mornings were invented for this.",
+          "ext5": "Core minute-mover.",
+          "ext25": "40 min of Zone 2 + stretch."
+        },
+        "Guns": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: band pull-aparts, wall slides, scap pulls"
+            ],
+            [
+              "3:00",
+              "13-min arm density, alternating: DB Curl x10 · DB Skull Crusher on the floor x10 · Hammer Curl x8 · Close-Grip Push-Up x8 · DB Lateral Raise x12"
+            ],
+            [
+              "16:00",
+              "Hanging core: Hanging Knee Raise x8 x2 · Dead Hang 30 sec"
+            ],
+            [
+              "19:00",
+              "Bow corner stretch + exhales"
+            ]
+          ],
+          "ext5": "Band Curl x20 + Band Pressdown x20 burnout.",
+          "ext25": "Repeat the density block lighter, then 8 min Zone 2."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "Crocodile breathing, cat-camel"
+            ],
+            [
+              null,
+              "Extra wall slides and bow corner time"
+            ],
+            [
+              null,
+              "T-spine rotations, open-book, thread-the-needle"
+            ],
+            [
+              null,
+              "Hip switches, core block"
+            ],
+            [
+              null,
+              "Dead hang, box breathing"
+            ]
+          ],
+          "tip": "Shoulders and elbows get the bonus attention this month.",
+          "ext5": "Dead Hang 3 x 30 sec.",
+          "ext25": "Repeat + a 10-min walk."
+        },
+        "Engine": {
+          "steps": [
+            [
+              "A",
+              "Bike: 30/30 x10."
+            ],
+            [
+              "B",
+              "Rope: 40/20 x10."
+            ],
+            [
+              "C",
+              "Vest walk: brisk, with surges."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "Abs are made in the garage but revealed by the engine.",
+          "ext5": "4 more rounds.",
+          "ext25": "15 min Zone 2 + stretch."
+        },
+        "Core": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: cat-camel, glute bridge, easy dead bug"
+            ],
+            [
+              "4:00",
+              "12-min ab circuit, about 4 rounds: Ab Wheel or TRX Fallout x8 · small Hollow Rock x10 · Side Plank with Reach-Through x8/side · Pallof Press x8/side"
+            ],
+            [
+              "16:00",
+              "Arm finisher: DB Curl x10, Band Pressdown x15, twice through fast"
+            ],
+            [
+              "19:00",
+              "90/90 breathing x5"
+            ]
+          ],
+          "ext5": "Front Plank 60 sec + Hanging Knee Raise x8.",
+          "ext25": "A second circuit, then 8 min Zone 2."
+        },
+        "Roam": {
+          "steps": [
+            [
+              "A",
+              "Ruck: 20 min, vest."
+            ],
+            [
+              "B",
+              "Spin: 20-min Zone 2."
+            ],
+            [
+              "C",
+              "Play or court time: 20+ min."
+            ]
+          ],
+          "pick": true,
+          "tip": "Beach trips count as Roam if there's real movement in them.",
+          "ext5": "World's Greatest Stretch x4/side + Dead Hang 2 x 30 sec.",
+          "ext25": "45-min ruck or a long family walk."
+        }
+      }
+    },
+    "Peak": {
+      "label": "July · Peak",
+      "letter": "J",
+      "job": "Integrate everything. Retest. Celebrate.",
+      "rules": "Nothing new in July. Every day is the best version of a day you've done all year, at the loads and paces the logbook says you own. When the tournament bracket drops, the taper overrides the affected week: volume drops by half, intensity stays crisp, legs stay fresh.",
+      "test": [
+        [
+          "0:00",
+          "Full warm-up: 90/90 switches, World's Greatest, pogo hops x20, 2 build-up runs to 80%"
+        ],
+        [
+          "6:00",
+          "The Fast Test 20, full rest between attempts: Standing Broad Jump x3 · 5-10-5 Shuttle x2 timed · 10-sec Pogo Hop count · 20-yd sprint x2"
+        ],
+        [
+          "16:00",
+          "Easy walk + 90/90 Breathing x5. The same battery you'll repeat on the 31st, against your August numbers."
+        ]
+      ],
+      "dayTypes": {
+        "0": "Build",
+        "1": "Fartlek",
+        "2": "Power",
+        "3": "Antidote",
+        "4": "VO2",
+        "5": "Rotation",
+        "6": "Court / Roam"
+      },
+      "workouts": {
+        "Build": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: hip switches, World's Greatest, pogo hops, lateral shuffles"
+            ],
+            [
+              "5:00",
+              "4 crisp rounds: Box Jump x4 · Weighted Push-Up x6 · KB Swing x12 · Slam Ball Side Toss x5/side"
+            ],
+            [
+              "16:00",
+              "Fan bike: 3 x 30 sec strong / 60 easy"
+            ],
+            [
+              "19:00",
+              "90/90 breathing x5"
+            ]
+          ],
+          "ext5": "Turkish Get-Up x2/side.",
+          "ext25": "Second block, 3 rounds: Jump Split Squat x4/side, Explosive TRX Row x8, fast Farmer Carry 30 sec. Then 5 min Zone 2."
+        },
+        "Fartlek": {
+          "steps": [
+            [
+              "0:00",
+              "Walk into an easy jog"
+            ],
+            [
+              "3:00",
+              "14-min fartlek: 8 x 30 sec quick, fast but relaxed / 75 sec easy"
+            ],
+            [
+              "17:00",
+              "Walk down + exhales"
+            ]
+          ],
+          "office": true,
+          "ext5": "4 x 15-sec strides.",
+          "ext25": "15-min Zone 2 tail + stretch."
+        },
+        "Power": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: seiza, crawl, snappy glute bridge, pogo hops"
+            ],
+            [
+              "4:00",
+              "14-min rotation, 40 sec work / 20 sec transition: DB Floor Press explosive x6 · KB Swing x12 · Explosive Step-Up x5/side · Med Ball Chest Pass x8"
+            ],
+            [
+              "18:00",
+              "Crocodile breathing + bow corner"
+            ]
+          ],
+          "ext5": "Slam Ball Overhead Slam x8 + fast Bear Hug Carry 30 sec, twice.",
+          "ext25": "Pump block (curls, pressdowns, lateral raises) x3, then 6 x 20/10 on the bike."
+        },
+        "Antidote": {
+          "steps": [
+            [
+              null,
+              "90/90 breathing, cat-camel, hip switches"
+            ],
+            [
+              null,
+              "Movement skills from the Fast month: skips, carioca, backpedal"
+            ],
+            [
+              null,
+              "T-spine rotations, World's Greatest"
+            ],
+            [
+              null,
+              "Ankle armor: Tibialis Raise x15 + Backward Walk. Jump months need it."
+            ],
+            [
+              null,
+              "Core block, box breathing"
+            ]
+          ],
+          "tip": "Loose and springy beats deep and sleepy this month.",
+          "ext5": "Pogo hops 3 x 20 + single-leg balance.",
+          "ext25": "Repeat the flow + a 10-min walk."
+        },
+        "VO2": {
+          "steps": [
+            [
+              "A",
+              "Bike: 3 x 3 min hard / 2 min easy."
+            ],
+            [
+              "B",
+              "On foot: the same structure."
+            ],
+            [
+              "C",
+              "Rope: 30/30 x12."
+            ]
+          ],
+          "pick": true,
+          "office": true,
+          "tip": "Hold what February built.",
+          "ext5": "One more rep.",
+          "ext25": "15 min Zone 2 + stretch."
+        },
+        "Rotation": {
+          "steps": [
+            [
+              "0:00",
+              "Reset + prime: rockers, t-spine rotations, lateral shuffles"
+            ],
+            [
+              "4:00",
+              "Power, full recovery: Med Ball Side Toss x5/side · Lateral Bound and Stick x4/side · 5-10-5 x2"
+            ],
+            [
+              "12:00",
+              "Hands: wall dinks 2 min, wall hands battle 4 x 30/30"
+            ],
+            [
+              "18:00",
+              "Down-shift breathing + seiza"
+            ]
+          ],
+          "ext5": "Serve targets x20.",
+          "ext25": "The Chop circuit from April — chops, cossacks, Copenhagen — 3 rounds, then stretch."
+        },
+        "Court / Roam": {
+          "steps": [
+            [
+              "A",
+              "Open play or tournament prep games. Follow the pickleball program's game constraints."
+            ],
+            [
+              "B",
+              "The standard Roam menu: ruck, spin, or play."
+            ]
+          ],
+          "pick": true,
+          "tip": "July games are dress rehearsals.",
+          "ext5": "2 min of floor resets + World's Greatest Stretch x4/side.",
+          "ext25": "Stay for more games, or stretch the ruck to 45 min."
         }
       }
     }

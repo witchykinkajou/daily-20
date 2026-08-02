@@ -10,12 +10,11 @@ exercises.
 
 ## What It Does
 
-- Shows today's workout (phase, day type, the session, its extensions) computed from the calendar. Your phone is now the coach.
-- One-tap logging: Did it / Emergency / Sport swap / Sick day, plus a toggle per extension tier
-- XP for every workout, streak bonuses every 7 days
-- 13 levels, Walk-On to Hall of Fame (you know the arc)
-- 16 badges to earn
-- GitHub-style heatmap of the whole season. Tap any past square to log or fix a day you forgot.
+- Shows today's session as a clock-marked list, computed from the calendar. Your phone is now the coach.
+- Hold the bulb to log it. Emergency / Sport swap / Sick day live behind **swap**, plus a toggle per extension tier.
+- Three screens, one swipe apart: Today, The Season, The Record.
+- The Season is a 365-tick ring, a bar per month, and a tappable grid. Tap any past day to log or fix one you forgot.
+- 16 badges. No XP, no rank ladder — the streak is the score.
 - Confetti. Obviously.
 - Multi-profile: you and anyone you share the URL with each get a private, separate season.
 - Per-profile programs: duration, schedule, phases, and every workout are editable in the app.
@@ -92,7 +91,7 @@ one repeated workout:
   "startDate": "2026-08-01",   // day 1
   "seasonDays": 365,
   "extensions": [              // optional add-ons, 0-6 of them
-    { "id": "ext1", "label": "+5", "xp": 3 }
+    { "id": "ext1", "label": "+5" }
   ],
   "dayTypes": {                // weekday -> name; repeat a name for a single routine
     "0": "Rest", "1": "Move", "2": "Strength", "3": "Move",
@@ -118,6 +117,53 @@ one repeated workout:
 `"*"` as a workout key means "every day type", which is what the **Use one for all days**
 toggle writes. A single phase block means no periodization and hides the phase tag.
 
+### Steps
+
+A workout can carry `steps` instead of `main`. Each step is a `[marker, text]` pair, where the
+marker is the clock position inside the session, `"A"`/`"B"`/`"C"` on a pick-one day, or `null`
+for an unclocked flow position. The app renders them as a scannable list rather than a
+paragraph. A `main` string is still accepted and gets split on `→` for display.
+
+```jsonc
+"Sprint": {
+  "steps": [
+    ["0:00",  "Reset + prime: 90/90 switches, leg swings, pogo hops x20"],
+    ["4:00",  "10-yd sprint x4 · 20-yd sprint x3 at 85-90%, full recovery"],
+    ["18:00", "Down-shift: crocodile breathing x8, couch stretch"]
+  ],
+  "tip": "Speed dies in fatigue, so rest IS the programming.",
+  "office": false,             // shoes-only day, no equipment needed
+  "pick": false,               // true = the steps are alternatives, not a sequence
+  "ext1": "2 more 20-yd sprints."
+}
+```
+
+### Calendar months
+
+`cycle` repeats blocks of whole weeks, which cannot express "the 1st is a test day and the last
+week is a deload" when months are 28-31 days long. For that, switch modes:
+
+```jsonc
+"schedule": { "mode": "calendar-months" },
+"months": ["Fast", "Engine", "Armor"],   // one phase per month from startDate
+"skeleton": {                            // the four phases inside every month
+  "cruiseDays": 6,                       // deload tail, ending the day before the last
+  "baselineName": "Baseline Test 20",    // the 1st
+  "retestName": "Retest 20"              // the last day
+},
+"overrides": {                           // per-date replacements, keyed by block index
+  "11": {
+    "stageLabels": { "cruise": "Retest Week", "retest": "The Finale" },
+    "days": { "25": { "name": "Engine Retest", "steps": [[null, "15-min distance test."]] } }
+  }
+}
+```
+
+With `skeleton` set, each phase may carry a `test` step list (the battery its test days run),
+plus `label`, `letter`, `job` and `rules` for the season screen. A phase may also declare its
+own `dayTypes`, so each month can name its weekdays differently. Omit `skeleton` and every day
+is an ordinary training day.
+
 Adding a program template: drop a JSON file in `public/programs/`, add an `<option>` to the
 picker in `index.html`, redeploy. The server validates any program before storing it.
 
@@ -131,19 +177,23 @@ curl https://your-app.workers.dev/api/export \
   -H "X-Profile: yourname" -H "X-Pin: yourpin" -o daily20.json
 ```
 
-## XP Cheat Sheet
+## Badges
 
-| Action | XP |
-|--------|-----|
-| Full workout | 10 |
-| Each extension | set per tier in the program (+3 / +7 on the Daily 20) |
-| Sport swap | 8 |
-| Emergency session | 4 |
-| Sick day | 0 (streak preserved) |
-| Every 7-day streak milestone | +10 |
-| Each badge | +25 |
+There is no XP and no rank ladder. The streak is the score; badges just mark the moments worth
+marking, and they are named after the program rather than a locker room.
 
-Hall of Fame (3,450 XP) requires a near-perfect season with regular extensions. It is supposed to be hard.
+| Badge | Earned by |
+|-------|-----------|
+| Day One | Logging day 1 |
+| First Week / Three Weeks / Full Month | 7-, 21- and 30-day streaks |
+| Hundred / Halfway / Three Hundred / The Season | 100, half, 300 and every day logged |
+| Back On | Logging the day after a miss |
+| 11:58 / Before Six | Logged between 11pm and midnight, or before 6:30am |
+| Extended | 25 extensions |
+| Perfect Month | A whole month with zero misses |
+| Test Sweep | Both test days in six months (needs `skeleton`) |
+| Court Time | 10 sport swaps |
+| Break Glass | The first Emergency session |
 
 ## Architecture
 
