@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 <style>
   :root {
     --bg:#050505;
@@ -39,6 +38,66 @@
   #glow {
     position:fixed; inset:0; pointer-events:none; z-index:1;
     background:radial-gradient(120% 70% at 50% 88%, rgba(255,190,90,0) 0%, transparent 70%);
+  }
+
+  /* ---------- the blowout — light takes the screen, then your eyes adjust ---------- */
+  #flash {
+    position:fixed; inset:0; z-index:200; pointer-events:none;
+    visibility:hidden; overflow:hidden;
+  }
+  #flash.go { visibility:visible; }
+  #flash i { position:absolute; display:block; opacity:0; will-change:opacity, transform; }
+  /* stays in the bulb's tungsten range — same warmth at full flood, never white */
+  #flash .beam {
+    top:var(--fy, 72%); left:var(--fx, 50%);
+    width:150vmax; height:150vmax; margin:-75vmax 0 0 -75vmax; border-radius:50%;
+    background:radial-gradient(closest-side,
+      #fff6e0 0%, #ffefcc 24%, rgba(255,226,168,0.96) 42%,
+      rgba(246,200,106,0.66) 60%, rgba(230,175,80,0.26) 78%, rgba(217,159,54,0) 100%);
+  }
+  #flash .wash { inset:0; background:#ffeecb; }
+  /* --fxdur is set from HOLD_MS in JS: the light runs exactly as long as the hold */
+  #flash.go .beam { animation:fxBeam var(--fxdur, 700ms) linear both; }
+  #flash.go .wash { animation:fxWash var(--fxdur, 700ms) linear both; }
+  #flash.go.soft .beam { animation-duration:calc(var(--fxdur, 700ms) * 0.72); }
+  #flash.go.soft .wash { animation:fxWashSoft calc(var(--fxdur, 700ms) * 0.72) linear both; }
+
+  /* erupt from the button, swell past the edges, hold, then recede */
+  @keyframes fxBeam {
+    0%   { opacity:0;    transform:scale(0.05); }
+    7%   { opacity:1;    transform:scale(0.18); }
+    40%  { opacity:1;    transform:scale(0.95); }
+    56%  { opacity:0.97; transform:scale(1.16); }
+    78%  { opacity:0.32; transform:scale(1.32); }
+    100% { opacity:0;    transform:scale(1.40); }
+  }
+  /* the pitch-black-room-to-bright-room beat: ~180ms where there is nothing but light */
+  @keyframes fxWash {
+    0%   { opacity:0; }
+    14%  { opacity:0.20; }
+    32%  { opacity:1; }
+    58%  { opacity:1; }
+    76%  { opacity:0.38; }
+    90%  { opacity:0.10; }
+    100% { opacity:0; }
+  }
+  @keyframes fxWashSoft {
+    0%   { opacity:0; }
+    16%  { opacity:0.22; }
+    34%  { opacity:0.66; }
+    60%  { opacity:0.60; }
+    80%  { opacity:0.16; }
+    100% { opacity:0; }
+  }
+  @keyframes fxWashCalm {
+    0%   { opacity:0; }
+    30%  { opacity:0.5; }
+    55%  { opacity:0.45; }
+    100% { opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #flash.go .beam, #flash.go.soft .beam { animation:none; }
+    #flash.go .wash, #flash.go.soft .wash { animation:fxWashCalm calc(var(--fxdur, 700ms) * 0.6) linear both; }
   }
 
   /* ---------- screen stack ---------- */
@@ -360,6 +419,7 @@
 <body>
 
 <div id="glow"></div>
+<div id="flash" aria-hidden="true"><i class="beam"></i><i class="wash"></i></div>
 
 <main id="stack" class="hidden">
 
@@ -797,6 +857,11 @@ function computeGame(){
 // ============================================================
 // THE BULB — tungsten inertia, 700ms up / 950ms decay
 // ============================================================
+// One number owns both halves of the gesture: how long you hold, and how long
+// the light owns the screen afterward. #flash reads it as --fxdur.
+const HOLD_MS = 700;
+document.documentElement.style.setProperty("--fxdur", `${HOLD_MS}ms`);
+
 const mix = (a,b,t) => a.map((v,i) => Math.round(v + (b[i]-v)*t));
 const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 
@@ -837,7 +902,7 @@ const Bulb = {
     this.raf = 0;
     const now = performance.now();
     this.heat = this.holding
-      ? Math.min(1, (now - this.holdStart) / 700)
+      ? Math.min(1, (now - this.holdStart) / HOLD_MS)
       : Math.max(0, this.releaseHeat - (now - this.releaseAt) / 950);
     if (this.holding && this.heat >= 1 && !this.done){
       this.done = true; this.holding = 0;
@@ -852,7 +917,7 @@ const Bulb = {
   loop(){ if (!this.raf) this.raf = requestAnimationFrame(() => this.tick()); },
   start(){
     if (this.locked || this.done) return;
-    this.holdStart = performance.now() - this.heat * 700;
+    this.holdStart = performance.now() - this.heat * HOLD_MS;
     this.holding = 1; this.loop();
   },
   end(){
@@ -1143,7 +1208,7 @@ async function logDay(date, status, exts){
 async function logToday(status){
   try {
     await logDay(fmt(new Date()), status, readExts("#extRow .ext[data-ext]"));
-    if (status !== "sick") fireConfetti(status === "full");
+    if (status !== "sick") fireFlash(status === "full");
     render(true);
   } catch(err){ Bulb.setLit(false); render(false); }
 }
@@ -1444,14 +1509,17 @@ function openSheet(id){ $(id).classList.remove("hidden"); }
 function closeSheet(id){ $(id).classList.add("hidden"); }
 function goTo(id){ $(id).scrollIntoView({behavior:"smooth", block:"start"}); }
 
-function fireConfetti(big){
-  if (typeof confetti !== "function") return;
-  const colors = ["#f6c86a","#c9922f","#d8c39a","#fff0cf"];
-  confetti({particleCount: big?140:60, spread: big?85:60, origin:{y:0.72}, colors, scalar:0.9});
-  if (big){
-    setTimeout(()=>confetti({particleCount:70, angle:60,  spread:60, origin:{x:0}, colors, scalar:0.9}), 250);
-    setTimeout(()=>confetti({particleCount:70, angle:120, spread:60, origin:{x:1}, colors, scalar:0.9}), 400);
+// the light takes over the screen from the button out, then clears
+function fireFlash(big){
+  const fx = $("flash"), r = $("bulb").getBoundingClientRect();
+  if (r.width){
+    fx.style.setProperty("--fx", `${r.left + r.width/2}px`);
+    fx.style.setProperty("--fy", `${r.top + r.height/2}px`);
   }
+  fx.classList.remove("go", "soft");
+  void fx.offsetWidth;                 // reflow so a second log restarts the animation
+  if (!big) fx.classList.add("soft");
+  fx.classList.add("go");
 }
 
 let toastTimer;
@@ -1473,6 +1541,10 @@ bulb.addEventListener("pointerup",   () => Bulb.end());
 bulb.addEventListener("pointerleave",() => Bulb.end());
 bulb.addEventListener("pointercancel",()=> Bulb.end());
 bulb.addEventListener("contextmenu", e => e.preventDefault());
+
+$("flash").addEventListener("animationend", e => {
+  if (e.target.classList.contains("wash")) $("flash").classList.remove("go", "soft");
+});
 
 $("todayBody").addEventListener("scroll", updateFade, {passive:true});
 addEventListener("resize", updateFade);

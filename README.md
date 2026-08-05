@@ -15,7 +15,7 @@ exercises.
 - Three screens, one swipe apart: Today, The Season, The Record.
 - The Season is a 365-tick ring, a bar per month, and a tappable grid. Tap any past day to log or fix one you forgot.
 - 16 badges. No XP, no rank ladder — the streak is the score.
-- Confetti. Obviously.
+- Log it and the light blows out the whole screen for a beat, radiating from the button. Pitch-black room to floodlit room, then your eyes adjust.
 - Multi-profile: you and anyone you share the URL with each get a private, separate season.
 - Per-profile programs: duration, schedule, phases, and every workout are editable in the app.
 
