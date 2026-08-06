@@ -145,6 +145,94 @@ curl https://your-app.workers.dev/api/export \
 
 Hall of Fame (3,450 XP) requires a near-perfect season with regular extensions. It is supposed to be hard.
 
+## Design decisions
+
+**Decided, not yet built.** Everything above this line describes the app as it is; this section
+describes what it is becoming. Lines marked `LOCKED` govern scoring, streaks, or a user's history —
+changing one changes what someone already earned, so it takes a deliberate decision, not a
+drive-by edit.
+
+**Audience: me plus people I hand the URL to.** No signup funnel, no rate limiting, no abuse
+handling. The PIN stays a keep-honest-people-out lock (see the note under Profiles).
+
+**One habit at a time, stored as seasons.** `LOCKED`
+Keys become `program:<profile>:<seasonId>` and `entries:<profile>:<seasonId>`, plus a pointer to
+the active season. Exactly one season is active at a time. Finished seasons stay readable and
+read-only.
+Why: adopting more than one significant habit at once doesn't work. The constraint belongs in the
+model, not in the user's willpower. The old single-slot keys made a second habit impossible without
+destroying the first one's history.
+
+**XP and levels reset each season; a lifetime layer sits above.** `LOCKED`
+Every season starts at 0 XP, level 1. A permanent record tracks seasons completed, lifetime days
+logged, and a shelf of finished seasons with their final level and badges.
+Why: a near-perfect 365-day season yields roughly 3,450 XP, which is Hall of Fame exactly. Carrying
+XP forward maxes the curve during habit #1 and leaves every later habit played at the top of the
+ladder. Day 1 of a new habit really is day 1.
+
+**Level and badge thresholds scale to the season.** `LOCKED`
+Every existing level threshold is multiplied by one scale factor:
+
+    perfectAttendanceXp(season) = dueDays × XP.full + floor(dueDays / 7) × XP.weekStreakBonus
+    scale                       = perfectAttendanceXp(season) / 4170
+
+4,170 is the perfect-attendance XP of the original 365-day daily season, so `scale` is exactly 1 for
+that program and every threshold keeps the value it has today — 100, 150, 280, 450, 660, 900, 1200,
+1550, 1950, 2400, 2900, 3450. A 30-day season paces identically at 1/12th the numbers.
+
+Extensions are deliberately **excluded** from the denominator: they stay what they are today,
+overshoot that gets you to a level faster rather than a bar you must clear. Badge XP is excluded
+too — badges award XP, so including them would feed the level thresholds they contribute to.
+Day-count badges become fractions of due days rather than fixed 100 / 183 / 300.
+
+Why: at fixed thresholds a 30-day habit caps near 350 XP — eleven levels and five badges silently
+unreachable, with nothing in the UI admitting it. Scaling against *theoretical maximum* XP instead
+(8,220 for the Daily 20, assuming every extension every day) would have moved Hall of Fame from
+3,450 to 8,220 and demoted the in-flight season the day it shipped.
+
+**`baseMinutes` becomes `amount` + `unit`, `amount` optional.**
+`{amount: 20, unit: "minutes"}` → "DID THE 20 MINUTES". `{amount: 1, unit: "mile"}` → "DID THE 1
+MILE". Omit `amount` and the button reads "DID IT". Countable units also yield lifetime totals.
+Why: minutes was never general, and a mile-a-day habit would have stored a fake number that nothing
+read.
+
+**A weekday may be off; the streak counts only due days.** `LOCKED`
+`dayTypes` gains the ability to mark a weekday off. Streak = consecutive due days met. Off days are
+neutral: they neither break nor extend a streak.
+Why: the rule was "consecutive logged days", and the Daily 20 has all seven weekdays active — so a
+scheduled off day would have silently killed streaks the first time anyone used one.
+
+**The generator is the only content model. No date maps.**
+Content stays `dayTypes[weekday] × phases[block]`. There is no per-date override table. A meal plan
+is expressible only as a repeating week; meal planning is not a goal of this app.
+Why: the generator guarantees a program covers its whole season by construction — no day is ever
+blank and nothing expires mid-season. A date map trades that away, along with periodization, for a
+use case other apps already serve well.
+
+**Import is JSON paste or upload.**
+Round-trips with `/api/export` and reuses `validateProgram`. No CSV or Markdown parser.
+Why: under the generator a program is only 7–20 strings. The good authoring path is describing the
+habit to an LLM and pasting back valid JSON, not a bespoke file format.
+
+**Voice is a named theme chosen per program.**
+`theme: "football" | "plain"` selects a curated set of 13 level names, 16 badge names, and 4 status
+labels. Curated sets only — labels are not individually editable. Under `plain`, `emergency` reads
+as "minimum version" and `sport` as "something else that counts".
+Why: "Sport swap" and "Franchise QB" are noise for someone tracking twenty minutes of reading, and
+29 free-text label fields is an editor nobody fills in.
+
+**A season completes by calendar; it can be retired early.** `LOCKED`
+Reaching `seasonDays` completes a season. A "Retire this habit" action archives it early with its
+real day count. Both land on the shelf, labeled honestly — "retired day 40 of 365" beside
+"completed". Only calendar completion increments the lifetime "seasons completed" count; a retired
+season appears on the shelf but does not count.
+Why: seasons end by date, but habits become ingrained by judgment. With no early exit, quitting
+means deleting your data or staring at a dead habit for months. And if retiring counted as
+completing, the lifetime number would stop meaning anything.
+
+**The app keeps the name Daily 20.** The `DAILY20` binding and the `daily-20` worker name stay.
+"Daily 20" is both the app and the first program that runs on it.
+
 ## Architecture
 
 - `public/index.html` — the entire UI, scoring, and program editor. No build step.
