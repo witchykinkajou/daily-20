@@ -66,7 +66,7 @@ async function authenticate(request, env, { allowClaim = false } = {}) {
 // A program describes its own shape, so the tracker can render a 7-day-type
 // periodized season or a single repeated workout with the same code path.
 // Rejects anything that would make the client throw while rendering.
-function validateProgram(p) {
+export function validateProgram(p) {
   if (!p || typeof p !== "object" || Array.isArray(p)) return "Program must be an object.";
   if (JSON.stringify(p).length > MAX_PROGRAM_BYTES) return "Program is too large.";
 

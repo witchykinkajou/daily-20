@@ -4,12 +4,15 @@
   "description": "365-day streak tracker for the Daily 20 program",
   "private": true,
   "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "kv:create": "wrangler kv namespace create DAILY20",
     "tail": "wrangler tail"
   },
   "devDependencies": {
+    "vitest": "^4.1.10",
     "wrangler": "^4.0.0"
   }
 }
