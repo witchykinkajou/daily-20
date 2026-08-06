@@ -25,12 +25,18 @@ export const seasonDaysOf = (program) => program.seasonDays;
 export const cycleWeeksOf = (program) =>
   program.cycle.blocks.reduce((a, b) => a + b.weeks, 0);
 
+// Counting in whole local days rather than elapsed milliseconds. A local day is
+// not always 86,400,000 ms — a spring-forward day is 23 hours — so dividing the
+// elapsed time truncates and loses a day for the rest of the season. Projecting
+// the calendar date onto a UTC timestamp strips the offset entirely, which makes
+// the subtraction exact and keeps this in step with dateOfDay, which walks the
+// calendar via setDate.
+const calendarDay = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+
 // Day 1 is the start date. Days before it come back zero or negative, which is
 // how the pre-season countdown renders.
 export const dayNumOf = (program, d) =>
-  Math.floor(
-    (new Date(d.getFullYear(), d.getMonth(), d.getDate()) - startDateOf(program)) / 86400000
-  ) + 1;
+  calendarDay(d) - calendarDay(startDateOf(program)) + 1;
 
 export const dateOfDay = (program, n) => addDays(startDateOf(program), n - 1);
 

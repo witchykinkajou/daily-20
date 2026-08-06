@@ -70,25 +70,38 @@ describe("date arithmetic", () => {
     expect(Cal.fmt(Cal.dateOfDay(p, 4))).toBe("2026-03-09"); // DST began 03-08
   });
 
-  // KNOWN DEFECT, pinned deliberately — see the follow-up Fix issue.
-  // dayNumOf divides elapsed milliseconds by a fixed 86,400,000, but a
-  // spring-forward day is only 23 hours, so the division truncates and the day
-  // number comes out one low for the rest of the season. dateOfDay steps by the
-  // calendar and is correct, so the two functions disagree with each other.
-  //
-  // Not fixed here: this ticket is a pure extraction whose contract is that
-  // behaviour does not change. The assertions below encode today's wrong answer
-  // so the fix has something to turn red.
-  it("MISCOUNTS the day number after a spring-forward transition", () => {
+  it("counts whole days across a spring-forward transition", () => {
+    // DST began 2026-03-08, making that day 23 hours long. Dividing elapsed
+    // milliseconds by a fixed 86,400,000 used to truncate here and report 3.
     const p = { ...gnarly, startDate: "2026-03-06" };
-    expect(Cal.dayNumOf(p, Cal.parseDate("2026-03-09"))).toBe(3); // should be 4
-    expect(Cal.dayNumOf(p, Cal.dateOfDay(p, 4))).not.toBe(4);
+    expect(Cal.dayNumOf(p, Cal.parseDate("2026-03-09"))).toBe(4);
+    expect(Cal.dayNumOf(p, Cal.dateOfDay(p, 4))).toBe(4);
   });
 
-  it("is unaffected for seasons starting between spring-forward and fall-back", () => {
-    // Rob's live season starts 2026-07-19: it crosses fall-back (+1h) before it
-    // crosses spring-forward (-1h), and the two cancel exactly. This is why the
-    // defect above does not touch the live data.
+  it("counts whole days across a fall-back transition", () => {
+    // The 25-hour day used to round the other way and happened to cancel the
+    // spring-forward error out. It must now be exact on its own.
+    const p = { ...gnarly, startDate: "2026-10-30" };
+    expect(Cal.dayNumOf(p, Cal.parseDate("2026-11-02"))).toBe(4);
+  });
+
+  it("round-trips every day of a long season, whichever month it starts in", () => {
+    // The defect showed up only for seasons that met spring-forward without a
+    // preceding fall-back to cancel it — 238 wrong days for a January start,
+    // none for a July one. Starting in all twelve months covers both orders.
+    for (let month = 1; month <= 12; month++) {
+      const startDate = `2026-${String(month).padStart(2, "0")}-15`;
+      const p = { ...gnarly, startDate, seasonDays: 400 };
+      for (let n = 1; n <= 400; n++) {
+        expect(Cal.dayNumOf(p, Cal.dateOfDay(p, n)), `${startDate} day ${n}`).toBe(n);
+      }
+    }
+  });
+
+  it("still round-trips the live season, which was never affected", () => {
+    // Rob's season starts 2026-07-19: it crossed fall-back (+1h) before
+    // spring-forward (-1h) and the two cancelled, so this passed before the fix
+    // too. It must keep passing — the fix must not perturb the working case.
     for (let n = 1; n <= Cal.seasonDaysOf(daily20); n++) {
       expect(Cal.dayNumOf(daily20, Cal.dateOfDay(daily20, n))).toBe(n);
     }
