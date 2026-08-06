@@ -1,0 +1,75 @@
+{
+  "name": "Gnarly",
+  "baseMinutes": 30,
+  "startDate": "2026-03-11",
+  "seasonDays": 100,
+  "extensions": [
+    {
+      "id": "ext1",
+      "label": "+5",
+      "xp": 3
+    }
+  ],
+  "dayTypes": {
+    "0": "Rest",
+    "1": "Push",
+    "2": "Pull",
+    "3": "Rest",
+    "4": "Push",
+    "5": "Pull",
+    "6": "Long"
+  },
+  "cycle": {
+    "blocks": [
+      {
+        "phase": "Base",
+        "weeks": 3
+      },
+      {
+        "phase": "Peak",
+        "weeks": 2
+      }
+    ],
+    "cruiseWeeks": [
+      3,
+      5
+    ]
+  },
+  "phases": {
+    "Base": {
+      "tempo": "Easy.",
+      "workouts": {
+        "Rest": {
+          "main": "Walk."
+        },
+        "Push": {
+          "main": "Press.",
+          "ext1": "Add dips."
+        },
+        "Pull": {
+          "main": "Row."
+        },
+        "Long": {
+          "main": "Go long."
+        }
+      }
+    },
+    "Peak": {
+      "tempo": "Sharp.",
+      "workouts": {
+        "Rest": {
+          "main": "Nap."
+        },
+        "Push": {
+          "main": "Bench."
+        },
+        "Pull": {
+          "main": "Chins."
+        },
+        "Long": {
+          "main": "Race pace."
+        }
+      }
+    }
+  }
+}
