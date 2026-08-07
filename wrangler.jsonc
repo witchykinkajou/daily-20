@@ -11,6 +11,23 @@
     "binding": "ASSETS"
   },
 
+  // Brute-force brake on the PIN. Budget is only consumed by a wrong PIN
+  // against a profile that exists, so legitimate use never reaches it.
+  // Edge-local and free — unlike a KV counter, which an attacker could use to
+  // burn the app's own 1,000-writes-a-day quota.
+  "ratelimits": [
+    {
+      "name": "AUTH_FAILS_BY_PROFILE",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 }
+    },
+    {
+      "name": "AUTH_FAILS_BY_IP",
+      "namespace_id": "1002",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
+
   // Created with `npm run kv:create`.
   "kv_namespaces": [
     {

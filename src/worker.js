@@ -40,9 +40,29 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+// Budget is consumed only by a wrong PIN against a profile that exists, so
+// ordinary use never touches the limiter and an attacker exhausts it in
+// seconds. Two keys: one so a single address can't sweep many profiles, one so
+// a distributed attack can't grind a single profile.
+//
+// Deliberately not KV-backed. KV allows 1,000 writes a day on the free tier, so
+// counting failures there would let an attacker exhaust the app's own write
+// quota — turning a brute-force defence into a denial of service.
+async function noteFailedAttempt(request, env, profile) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const checks = [
+    env.AUTH_FAILS_BY_PROFILE?.limit({ key: profile }),
+    env.AUTH_FAILS_BY_IP?.limit({ key: ip }),
+  ].filter(Boolean);
+  // No bindings in local dev or tests: fail open rather than lock the app out.
+  if (!checks.length) return false;
+  const results = await Promise.all(checks);
+  return results.some((r) => !r.success);
+}
+
 // Resolves the caller to a profile, claiming the name if nobody holds it yet.
 // Returns { profile, claimed } on success or { error } on failure.
-async function authenticate(request, env, { allowClaim = false } = {}) {
+export async function authenticate(request, env, { allowClaim = false } = {}) {
   const profile = (request.headers.get("X-Profile") || "").trim().toLowerCase();
   const pin = request.headers.get("X-Pin") || "";
 
@@ -59,7 +79,12 @@ async function authenticate(request, env, { allowClaim = false } = {}) {
   }
 
   const candidate = await hashPin(pin, stored.salt);
-  if (!safeEqual(candidate, stored.hash)) return { error: "That name is already taken by a different PIN." };
+  if (!safeEqual(candidate, stored.hash)) {
+    if (await noteFailedAttempt(request, env, profile)) {
+      return { error: "Too many attempts. Wait a minute and try again.", status: 429 };
+    }
+    return { error: "That name is already taken by a different PIN." };
+  }
   return { profile, claimed: false };
 }
 
@@ -165,7 +190,7 @@ export default {
     // A claim may carry the starting program; verification ignores it.
     if (pathname === "/api/auth" && request.method === "POST") {
       const auth = await authenticate(request, env, { allowClaim: true });
-      if (auth.error) return json({ ok: false, error: auth.error }, 401);
+      if (auth.error) return json({ ok: false, error: auth.error }, auth.status || 401);
 
       if (auth.claimed) {
         const body = await request.json().catch(() => ({}));
@@ -179,7 +204,7 @@ export default {
     }
 
     const auth = await authenticate(request, env);
-    if (auth.error) return json({ error: auth.error }, 401);
+    if (auth.error) return json({ error: auth.error }, auth.status || 401);
     const { profile } = auth;
 
     if (pathname === "/api/state" && request.method === "GET") {

@@ -72,9 +72,26 @@ To give it to a friend: send them the URL. They pick their own name, and their d
 under a separate key. They never see yours and you never see theirs.
 
 **Note on the PIN.** It gates one person's workout log from another's. It is hashed
-(SHA-256 with a per-profile random salt) and never stored in plaintext, but there is no
-rate limiting on guesses, so treat this as a "keep honest people out" lock rather than real
-security. Use something longer than 6 characters and don't reuse a password you care about.
+(SHA-256 with a per-profile random salt) and never stored in plaintext. Guessing is rate
+limited: five wrong PINs per minute against one profile, twenty per minute from one address,
+after which the endpoint returns 429.
+
+Budget is consumed only by a wrong PIN against a profile that already exists, so ordinary use
+never reaches the limiter and a correct PIN is never throttled — not even while that profile is
+under attack. The counters live at the edge rather than in KV, deliberately: KV allows 1,000
+writes a day on the free tier, so counting failures there would let an attacker burn the app's
+own write quota and take the tracker down.
+
+This is still a modest lock, not real authentication. There is no lockout, no second factor,
+and no account recovery. Use something longer than six characters and don't reuse a password
+you care about.
+
+**Why rate limiting, decided 2026-08-07.** The repo is public and contains the deploy
+instructions, worker URLs follow a predictable pattern, and profile names are short and
+human-chosen — so the endpoint and half the credential pair are both discoverable. Unthrottled
+guessing was the one thing that made that combination genuinely weak. Full authentication
+(sessions, tokens, recovery) stays out of scope: this is a habit tracker shared with friends,
+and the blast radius of a compromised profile is one person's workout log.
 
 ## Programs
 
