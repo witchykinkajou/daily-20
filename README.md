@@ -47,6 +47,11 @@ npm run deploy
 You get a permanent URL like `https://daily-20.<your-subdomain>.workers.dev`. It never sleeps
 and there is no cold start to speak of.
 
+A KV namespace belongs to the account that created it, so the id in `wrangler.jsonc` is a
+placeholder and always will be — every deployment needs its own. If you'd rather not carry a
+modified `wrangler.jsonc` in your working tree forever, copy it to `wrangler.local.jsonc` (which
+is gitignored), put your id there, and deploy with `npm run deploy:mine`.
+
 ### Local development
 
 ```bash
@@ -169,8 +174,11 @@ describes what it is becoming. Lines marked `LOCKED` govern scoring, streaks, or
 changing one changes what someone already earned, so it takes a deliberate decision, not a
 drive-by edit.
 
-**Audience: me plus people I hand the URL to.** No signup funnel, no rate limiting, no abuse
-handling. The PIN stays a keep-honest-people-out lock (see the note under Profiles).
+**Audience: me, people I hand the URL to, and anyone who deploys their own copy.**
+The code is public; the deployments are not shared. Each one is a single person's Cloudflare
+account holding data for them and a few friends — so there is no signup funnel, no billing, and no
+abuse handling beyond the PIN rate limiting under Profiles. The PIN stays a keep-honest-people-out
+lock, and real authentication stays out of scope until this stores something a stranger would want.
 
 **One habit at a time, stored as seasons.** `LOCKED`
 Keys become `program:<profile>:<seasonId>` and `entries:<profile>:<seasonId>`, plus a pointer to
@@ -250,6 +258,10 @@ completing, the lifetime number would stop meaning anything.
 **The app keeps the name Daily 20.** The `DAILY20` binding and the `daily-20` worker name stay.
 "Daily 20" is both the app and the first program that runs on it.
 
+**Not decided.** `docs/local-first-sketch.md` proposes moving the source of truth from KV onto the
+device, with sync as an optional layer on top. It is a sketch, nothing more — everything in this
+section above it still assumes the server holds the data.
+
 ## Architecture
 
 - `public/index.html` — the entire UI, scoring, and program editor. No build step.
@@ -274,3 +286,11 @@ completing, the lifetime number would stop meaning anything.
 
 Workers gives 100,000 requests/day and KV gives 1,000 writes/day. Logging a workout is one
 write. You will use roughly 2.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Fork it, deploy it, change the program, rename the levels.
+
+The programs in `public/programs/` are part of the same license. They are one person's training
+plan, not medical advice; if a workout in there is a bad idea for your body, it is a bad idea for
+your body.

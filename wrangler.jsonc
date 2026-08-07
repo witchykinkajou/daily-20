@@ -28,11 +28,13 @@
     }
   ],
 
-  // Created with `npm run kv:create`.
+  // Created with `npm run kv:create`, which prints the id to paste here.
+  // A namespace belongs to the account that made it, so every deployment needs
+  // its own — a forked id would just fail to bind.
   "kv_namespaces": [
     {
       "binding": "DAILY20",
-      "id": "5c2152a49f174d91b5b92b368e2b2184"
+      "id": "PASTE_KV_NAMESPACE_ID_HERE"
     }
   ],
 

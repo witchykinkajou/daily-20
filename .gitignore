@@ -3,3 +3,7 @@ node_modules/
 .dev.vars
 .DS_Store
 .gstack/
+
+# Your own copy of wrangler.jsonc, carrying your real KV namespace id.
+# Used by `npm run deploy:mine`. See "Deploy" in the README.
+wrangler.local.jsonc

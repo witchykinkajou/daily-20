@@ -8,6 +8,7 @@
     "test:watch": "vitest",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "deploy:mine": "wrangler deploy -c wrangler.local.jsonc",
     "kv:create": "wrangler kv namespace create DAILY20",
     "tail": "wrangler tail"
   },
