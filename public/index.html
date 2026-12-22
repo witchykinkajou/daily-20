@@ -179,6 +179,11 @@
   .gloss { position:absolute; inset:0; background:linear-gradient(193deg, rgba(255,255,255,0.09) 0%, transparent 32%); }
   .bulb-t { position:relative; font-size:clamp(34px, 10.5vw, 44px); letter-spacing:-0.01em; transition:color 220ms ease; text-align:center; padding:0 16px; }
   .bulb-s { position:relative; font-family:var(--mono); font-size:11px; letter-spacing:0.18em; transition:color 220ms ease; text-align:center; }
+  /* iOS Safari only honours the prefixed form. The text either side of the bulb is included
+     because a long press on unselectable text grabs the nearest text it can select. */
+  .bulb, .ext, .stakes, .footlink {
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  }
 
   .footlink {
     margin-top:15px; flex:none; display:flex; align-items:center; justify-content:center; gap:14px;
@@ -1541,6 +1546,8 @@ bulb.addEventListener("pointerup",   () => Bulb.end());
 bulb.addEventListener("pointerleave",() => Bulb.end());
 bulb.addEventListener("pointercancel",()=> Bulb.end());
 bulb.addEventListener("contextmenu", e => e.preventDefault());
+// iOS starts its long-press text selection from the touch, not the pointer event
+bulb.addEventListener("touchstart", e => e.preventDefault(), {passive:false});
 
 $("flash").addEventListener("animationend", e => {
   if (e.target.classList.contains("wash")) $("flash").classList.remove("go", "soft");
