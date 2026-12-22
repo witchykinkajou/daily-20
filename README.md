@@ -11,6 +11,7 @@ exercises.
 ## What It Does
 
 - Shows today's session as a clock-marked list, computed from the calendar. Your phone is now the coach.
+- Tap any underlined time in the workout to run it: holds, sides, sets and work/rest intervals. A stopwatch covers the rest.
 - Hold the bulb to log it. Emergency / Sport swap / Sick day live behind **swap**, plus a toggle per extension tier.
 - Three screens, one swipe apart: Today, The Season, The Record.
 - The Season is a 365-tick ring, a bar per month, and a tappable grid. Tap any past day to log or fix one you forgot.
@@ -137,6 +138,24 @@ paragraph. A `main` string is still accepted and gets split on `→` for display
   "ext1": "2 more 20-yd sprints."
 }
 ```
+
+### Timers
+
+The app reads timers out of the step text, so there is nothing extra to fill in:
+
+| Written as | Runs as |
+|------------|---------|
+| `deep squat hold 60 sec` | 5 seconds to get set, then a countdown |
+| `pigeon 90 sec/side` | Side 1, a 5 second switch, side 2 |
+| `Dead Hang 3 x 30 sec` | Three sets, waiting for a tap between them |
+| `10 rounds of 40 sec work / 20 sec rest`, `30/30 x10` | Automatic work/rest rounds |
+| `max hold, cap 2:00` | Counts up, stops at the cap |
+| A `"4:00"` step marker | A countdown to the next marker |
+
+Anything 5 minutes or longer keeps running behind the shorter ones, so you can time a plank
+inside a 14-minute circuit. Seconds under 10 (`3-sec holds`) are read as tempo and left alone.
+Beeps use web audio, which an iPhone mutes when its ringer is on silent. The screen stays awake
+while a timer runs, where the browser allows it.
 
 ### Calendar months
 
