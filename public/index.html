@@ -155,6 +155,40 @@
   }
   .step .tx { font-size:15px; line-height:1.5; color:var(--dim1); }
 
+  /* any time written in the workout is a button */
+  .cue {
+    color:var(--gold-lt); cursor:pointer; padding:5px 0;
+    text-decoration:underline dotted var(--gold-line); text-underline-offset:4px;
+  }
+  .step .mk .cue { color:inherit; padding:8px 0; }
+  .cue.on, .step .mk .cue.on { color:var(--gold-hi); text-decoration:underline solid var(--gold); text-underline-offset:4px; }
+  .cue:focus-visible, .dock button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; border-radius:4px; }
+
+  /* ---------- the timer dock ---------- */
+  .dock {
+    position:relative; overflow:hidden; flex:none; height:54px; margin-top:12px;
+    border:1px solid var(--line1); border-radius:12px;
+    display:flex; align-items:center; gap:12px; padding:0 5px 0 14px;
+  }
+  .dock.live { border-color:var(--gold-line); background:rgba(184,134,47,0.10); }
+  .dock-n {
+    flex:none; font-family:var(--mono); font-size:28px; font-weight:500; letter-spacing:-0.03em;
+    font-variant-numeric:tabular-nums; color:var(--gold-hi);
+  }
+  .dock.rest .dock-n, .dock.held .dock-n { color:var(--dim1); }
+  .dock-x { flex:1; min-width:0; }
+  .dock-x div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dock-p { font-family:var(--mono); font-size:10.5px; letter-spacing:0.1em; color:var(--gold-lt); }
+  .dock-l { margin-top:3px; font-size:12.5px; color:var(--dim2); }
+  .dock button {
+    flex:none; height:44px; min-width:42px; padding:0 8px; border:0; background:none; cursor:pointer;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; color:var(--gold-lt);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .dock button svg { width:18px; height:18px; fill:currentColor; }
+  .dock #tmClose { color:var(--dim2); margin-left:-10px; }
+  .dock-bar { position:absolute; left:0; bottom:0; height:2px; width:100%; background:var(--gold); transform-origin:0 50%; transform:scaleX(0); }
+
   .exts { display:flex; gap:10px; margin-top:14px; margin-bottom:12px; flex:none; }
   .ext {
     flex:1; height:50px; border-radius:12px; border:1px solid var(--line1); color:var(--dim2);
@@ -170,7 +204,7 @@
   }
 
   .bulb {
-    height:clamp(178px, 30dvh, 268px); border-radius:26px; position:relative; overflow:hidden; flex:none;
+    height:clamp(150px, 26dvh, 268px); border-radius:26px; position:relative; overflow:hidden; flex:none;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
     cursor:pointer; touch-action:none; user-select:none;
   }
@@ -438,6 +472,17 @@
         <div class="t-title" id="tTitle"></div>
         <div class="steps" id="tSteps"></div>
         <div class="t-note" id="tNote"></div>
+      </div>
+
+      <div class="dock" id="dock" role="group" aria-label="Timer">
+        <div class="dock-n hidden" id="tmNum" role="timer"></div>
+        <div class="dock-x">
+          <div class="dock-p" id="tmPhase"></div>
+          <div class="dock-l" id="tmLabel"></div>
+        </div>
+        <button id="tmGo"></button>
+        <button id="tmClose" class="hidden" aria-label="Close timer"><svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg></button>
+        <div class="dock-bar" id="tmBar"></div>
       </div>
 
       <div class="exts" id="extRow"></div>
@@ -934,6 +979,287 @@ const Bulb = {
 };
 
 // ============================================================
+// THE TIMER: every time written in a workout is a button
+// ============================================================
+const clock = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const LONG = 300;       // a countdown this long is a block, and runs behind the shorter sets
+const READY = 5;        // seconds to get into position
+
+// How long a clocked step lasts: until the next marker, or the end of the session.
+function blockSeconds(steps, i){
+  const at = mk => { const m = /^(\d+):([0-5]\d)$/.exec(String(mk || "").trim()); return m ? m[1]*60 + +m[2] : null; };
+  const from = at(steps[i][0]);
+  if (from === null) return 0;
+  let to = program.baseMinutes * 60;
+  for (let k = i + 1; k < steps.length; k++) if (at(steps[k][0]) !== null){ to = at(steps[k][0]); break; }
+  return Math.max(0, to - from);
+}
+
+// Longest shapes first. Work and rest units default to seconds ("40/20").
+const TIME_RE = (() => {
+  const U = "(sec|min)(?:onds?|s|utes?)?\\b", X = "\\s*[x×]\\s*", W = "[^·/;:()]{0,60}?";
+  return new RegExp([
+    `(?<t>\\d+)[- ]min\\b[^·/;:()\\d]{0,30}?, (?<ta>\\d+)[- ]?sec\\b${W}\\s*/\\s*(?<tb>\\d+)[- ]?sec\\b`,
+    `(?<n>\\d+)(?: rounds of |${X})(?<a>\\d+)(?:[- ]?(?<au>sec|min)\\b)?${W}\\s*/\\s*(?<b>\\d+)(?:[- ]?(?<bu>sec|min)\\b)?`,
+    `(?<c>\\d+)[- ]?sec\\b${W}\\s*/\\s*(?<d>\\d+)[- ]?sec\\b(?:[^·/;:()\\d]{0,12}?${X}(?<cn>\\d+))?`,
+    `(?<e>\\d+)/(?<f>\\d+)${X}(?<en>\\d+)`,
+    `(?<h>\\d+)/(?<k>\\d+)[^·/;:()\\d]{0,20}?, (?<hn>\\d+) rounds`,
+    `cap (?<cap>\\d+:[0-5]\\d|\\d+ ?sec\\b)`,
+    `(?:(?<sn>\\d+)${X})?(?:\\d+-)?(?<s>\\d+)\\+?(?:[- ]|(?= ?continuous))?(?: ?continuous )?${U}(?<side>/side| each (?:side|way|direction)\\b)?(?:${X}(?<sm>\\d+)\\b(?!/))?`
+  ].join("|"), "gi");
+})();
+
+function specOf(g, unit){
+  const secs = (v, u) => v * (/^min/i.test(u || "") ? 60 : 1);
+  if (g.t){
+    const work = +g.ta, rest = +g.tb;
+    return {kind:"rounds", work, rest, rounds:Math.max(1, Math.round(g.t*60 / (work + rest)))};
+  }
+  if (g.n) return {kind:"rounds", rounds:+g.n, work:secs(g.a, g.au), rest:secs(g.b, g.bu)};
+  if (g.c) return {kind:"rounds", rounds:+(g.cn || 1), work:+g.c, rest:+g.d};
+  if (g.e) return {kind:"rounds", rounds:+g.en, work:+g.e, rest:+g.f};
+  if (g.h) return {kind:"rounds", rounds:+g.hn, work:+g.h, rest:+g.k};
+  if (g.cap){
+    const [m, s] = g.cap.includes(":") ? g.cap.split(":") : [0, parseInt(g.cap, 10)];
+    return {kind:"cap", secs:m*60 + +s};
+  }
+  // "3-sec holds" and "2-sec lower" are rep tempo, not something to time
+  if (/^sec/i.test(unit) && +g.s < 10) return null;
+  return {kind:"sets", secs:secs(g.s, unit), sets:+(g.sn || g.sm || 1), sides:g.side ? 2 : 1};
+}
+
+// Name the timer after the exercise it sits next to.
+function cueLabel(tx, from, to, rounds){
+  const cut = /\s[·+/]\s|[:;,]\s|\.\s|\)\s/;
+  const tidy = s => s.replace(/^[\s,.·+:;()-]+|[\s,.·+:;(-]+$/g, "");
+  const before = tidy(tx.slice(0, from).split(cut).pop()).replace(/^then /i, "");
+  const after = tidy(tx.slice(to).split(cut)[0]);
+  const usable = s => /[a-z]{3}/i.test(s) && !/^(then|and|with|the|for|in)$/i.test(s);
+  const lead = tidy(tx.slice(0, from).split(/:\s/).slice(0, -1).pop() || "");   // "Jump rope: 10 rounds of..."
+  return usable(before) ? before : usable(lead) ? lead : rounds ? "Intervals" : usable(after) ? after : tidy(tx.split(cut)[0]) || "Timer";
+}
+
+// Splits step text into plain strings and {text, spec} for each time in it.
+function parseTimes(tx){
+  const t = String(tx == null ? "" : tx), out = [];
+  let last = 0;
+  for (const m of t.matchAll(TIME_RE)){
+    const unit = m.slice(1).find(x => /^(sec|min)$/i.test(x || ""));
+    const spec = specOf(m.groups, unit);
+    if (!spec || !((spec.secs || spec.work) > 0)) continue;
+    spec.label = cueLabel(t, m.index, m.index + m[0].length, spec.kind === "rounds");
+    if (spec.kind === "cap"){   // "Side Plank max/side, cap 1:30": the exercise is the whole clause
+      const clause = t.slice(0, m.index).split(/ · |: /).pop().replace(/[\s,]+$/, "");
+      spec.label = clause || spec.label;
+    }
+    if (m.index > last) out.push(t.slice(last, m.index));
+    out.push({text:m[0], spec});
+    last = m.index + m[0].length;
+  }
+  if (last < t.length) out.push(t.slice(last));
+  return out;
+}
+
+// A timer is a list of phases. `hold` waits for a tap before the phase starts.
+function phasesFor(spec){
+  if (spec.kind === "stopwatch") return [{type:"up", name:"STOPWATCH", secs:Infinity}];
+  if (spec.kind === "block") return [{type:"work", name:"THIS PART", secs:spec.secs}];
+  if (spec.kind === "sets" && spec.secs >= LONG && spec.sets * spec.sides === 1)
+    return [{type:"work", name:"GO", secs:spec.secs}];
+  const out = [{type:"rest", name:"GET READY", secs:READY}];
+  if (spec.kind === "cap") out.push({type:"up", name:`CAP ${clock(spec.secs)}`, secs:spec.secs});
+  else if (spec.kind === "rounds"){
+    for (let r = 1; r <= spec.rounds; r++){
+      const of = spec.rounds > 1 ? ` ${r}/${spec.rounds}` : "";
+      out.push({type:"work", name:"WORK" + of, secs:spec.work});
+      if (spec.rest && (r < spec.rounds || spec.rounds === 1)) out.push({type:"rest", name:"REST" + of, secs:spec.rest});
+    }
+  } else {
+    for (let k = 1; k <= spec.sets; k++){
+      const set = spec.sets > 1 ? `SET ${k}/${spec.sets}` : "";
+      if (k > 1) out.push({type:"rest", name:"GET READY", secs:READY, hold:`${set} · TAP PLAY`});
+      for (let j = 1; j <= spec.sides; j++){
+        if (j > 1) out.push({type:"rest", name:"SWITCH SIDES", secs:READY});
+        const side = spec.sides > 1 ? `SIDE ${j}/2` : "";
+        out.push({type:"work", name:[set, side].filter(Boolean).join(" · ") || "GO", secs:spec.secs});
+      }
+    }
+  }
+  return out;
+}
+
+const ICON = {
+  play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>',
+  again:'<svg viewBox="0 0 24 24"><path d="M12 5V1.5L7 6l5 4.5V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg>'
+};
+
+// Two slots, so a 30-second plank doesn't kill the 14-minute circuit it lives in.
+// Time comes from the wall clock, so a backgrounded tab is still right when it returns.
+const Timer = {
+  cues:{}, block:null, set:null, iv:0, audio:null, lock:null,
+
+  shown(){ return this.set || this.block; },
+
+  is(t, id, spec){ return !!t && !t.done && t.id === id && t.spec.label === spec.label; },
+
+  // Tapping a time that is already going pauses it rather than losing your place.
+  tap(id, spec){
+    if (this.is(this.block, id, spec) && this.set){ this.set = null; return this.paint(); }
+    if (this.is(this.shown(), id, spec)) return this.toggle();
+    this.start(id, spec);
+  },
+
+  start(id, spec){
+    this.wakeAudio();
+    const phases = phasesFor(spec);
+    const slot = spec.kind === "block" || (phases.length === 1 && spec.kind === "sets") ? "block" : "set";
+    if (slot === "block") this.set = null;
+    this[slot] = {id, spec, phases, i:0, left:phases[0].secs*1000, end:0, running:false, held:false, done:false, spent:0, beeped:0};
+    this.run(this[slot]);
+  },
+
+  run(t){
+    const now = Date.now();
+    t.running = true; t.held = false;
+    if (t.phases[t.i].secs === Infinity) t.from = now - t.spent;
+    else t.end = now + t.left;
+    if (!this.iv) this.iv = setInterval(() => this.tick(), 100);
+    this.keepAwake();
+    this.paint();
+  },
+  pause(t){
+    this.advance(t);
+    if (!t.running) return this.paint();
+    const now = Date.now();
+    if (t.phases[t.i].secs === Infinity) t.spent = now - t.from;
+    else t.left = Math.max(0, t.end - now);
+    t.running = false;
+    if (t.phases[t.i].type === "up" && t.spec.kind === "cap") t.done = true;   // a max hold ends when you do
+    this.settle(); this.paint();
+  },
+  toggle(){
+    const t = this.shown();
+    if (!t) return this.start("stopwatch", {kind:"stopwatch", label:"Tap the pause button to stop"});
+    this.wakeAudio();
+    if (t.done) this.start(t.id, t.spec);
+    else if (t.running) this.pause(t);
+    else this.run(t);
+  },
+  close(){
+    if (this.set) this.set = null; else this.block = null;
+    this.settle(); this.paint();
+  },
+
+  // Walk forward through however many phases the clock has passed.
+  advance(t){
+    const now = Date.now();
+    let moved = false;
+    while (t.running && now >= t.end && t.phases[t.i].secs !== Infinity){
+      moved = true; t.beeped = 0;
+      if (t.i === t.phases.length - 1){ t.running = false; t.done = true; t.left = 0; t.doneAt = t.end; break; }
+      t.i++;
+      const p = t.phases[t.i];
+      t.left = p.secs*1000;
+      if (p.hold){ t.running = false; t.held = true; }
+      else t.end += p.secs*1000;
+    }
+    if (moved) this.cueSound(t);
+  },
+  tick(){
+    for (const t of [this.block, this.set]){
+      if (!t) continue;
+      this.advance(t);
+      const p = t.phases[t.i], s = Math.ceil((t.end - Date.now())/1000);
+      if (t.running && p.secs > 5 - (p.type === "rest" ? 1 : 0) && s >= 1 && s <= 3 && s !== t.beeped){ t.beeped = s; this.beep(660, 0.09); }
+    }
+    // a finished set steps aside so the block behind it is visible again
+    if (this.set && this.set.done && this.block && !this.block.done && Date.now() - this.set.doneAt > 4000) this.set = null;
+    this.settle(); this.paint();
+  },
+  settle(){
+    const live = [this.block, this.set].some(t => t && t.running);
+    if (live) return;
+    clearInterval(this.iv); this.iv = 0;
+    if (this.lock){ this.lock.release().catch(() => {}); this.lock = null; }
+  },
+
+  // ---------- sound, buzz, screen ----------
+  wakeAudio(){   // browsers only unlock audio inside a tap
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!this.audio && AC) this.audio = new AC();
+    if (this.audio && this.audio.state !== "running") this.audio.resume().catch(() => {});
+  },
+  beep(freq, len, at = 0){
+    const a = this.audio;
+    if (!a || a.state !== "running") return;
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + at;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    o.connect(g).connect(a.destination);
+    o.start(t0); o.stop(t0 + len + 0.02);
+  },
+  cueSound(t){
+    if (t.done){ [0, 0.18, 0.36].forEach(d => this.beep(1046, 0.16, d)); if (navigator.vibrate) navigator.vibrate([120,60,120,60,240]); }
+    else if (t.phases[t.i].type === "rest"){ this.beep(523, 0.35); if (navigator.vibrate) navigator.vibrate(180); }
+    else { this.beep(1046, 0.35); if (navigator.vibrate) navigator.vibrate([80,40,80]); }
+  },
+  async keepAwake(){
+    if (this.lock || this.asking || !navigator.wakeLock || document.hidden) return;
+    this.asking = true;
+    try {
+      const l = await navigator.wakeLock.request("screen");
+      this.lock = l;
+      l.addEventListener("release", () => { if (this.lock === l) this.lock = null; });
+      this.settle();   // paused or closed while we were asking
+    } catch(e){}
+    this.asking = false;
+  },
+
+  // ---------- drawing ----------
+  digits(t){
+    const p = t.phases[t.i];
+    if (p.secs === Infinity) return clock(Math.floor((t.running ? Date.now() - t.from : t.spent)/1000));
+    const left = t.running ? Math.max(0, t.end - Date.now()) : t.left;
+    if (p.type === "up") return clock(Math.floor((p.secs*1000 - left)/1000));
+    return clock(Math.ceil((t.held ? t.phases[t.i+1].secs*1000 : left)/1000));
+  },
+  paint(){
+    const t = this.shown(), dock = $("dock");
+    const p = t && t.phases[t.i];
+    const put = (el, k, v) => { if (el[k] !== v) el[k] = v; };
+    put(dock, "className", "dock" + (dock.classList.contains("hidden") ? " hidden" : "") + (t ? " live" : "")
+      + (t && t.held ? " held" : "") + (t && p.type === "rest" ? " rest" : ""));
+    $("tmNum").classList.toggle("hidden", !t);
+    $("tmClose").classList.toggle("hidden", !t);
+    document.querySelectorAll("#tSteps .cue").forEach(el =>
+      el.classList.toggle("on", [this.set, this.block].some(x => this.is(x, el.dataset.cue, this.cues[el.dataset.cue]))));
+
+    if (!t){
+      put($("tmPhase"), "textContent", "TIMER");
+      put($("tmLabel"), "textContent", Object.keys(this.cues).length ? "Tap any underlined time" : "Count up from zero");
+      this.go("STOPWATCH", ICON.play, "Start stopwatch");
+      $("tmBar").style.transform = "scaleX(0)";
+      return;
+    }
+    put($("tmNum"), "textContent", this.digits(t));
+    put($("tmPhase"), "textContent", t.done ? "DONE" : t.held ? p.hold : !t.running ? "PAUSED" : p.name);
+    const behind = this.set && this.block && !this.block.done ? `${this.digits(this.block)} left in part · ` : "";
+    put($("tmLabel"), "textContent", behind + t.spec.label);
+    this.go("", t.done ? ICON.again : t.running ? ICON.pause : ICON.play, t.done ? "Run again" : t.running ? "Pause" : "Start");
+    const left = t.running ? t.end - Date.now() : t.left;
+    $("tmBar").style.transform = `scaleX(${p.secs === Infinity ? 0 : Math.min(1, Math.max(0, 1 - left/(p.secs*1000)))})`;
+  },
+  go(text, icon, name){   // only touch the button when it changes, or taps get lost mid-press
+    const b = $("tmGo");
+    if (b.dataset.is === name) return;
+    b.dataset.is = name; b.innerHTML = text + icon; b.setAttribute("aria-label", name);
+  }
+};
+
+// ============================================================
 // RENDER
 // ============================================================
 function updateFade(){
@@ -942,10 +1268,22 @@ function updateFade(){
 }
 
 function renderSteps(el, steps, pick){
+  Timer.cues = {};
+  const cue = (id, spec, text, name) => {
+    Timer.cues[id] = spec;
+    return `<span class="cue" role="button" tabindex="0" data-cue="${id}" aria-label="${esc(name)}">${esc(text)}</span>`;
+  };
   el.innerHTML = (pick ? `<div class="pickhead">Pick one</div>` : "")
-    + (steps || []).map(([mk, tx]) =>
-        `<div class="step"><span class="mk">${mk === null || mk === undefined ? "·" : esc(mk)}</span>` +
-        `<span class="tx">${esc(tx)}</span></div>`).join("");
+    + (steps || []).map(([mk, tx], i) => {
+        const block = pick ? 0 : blockSeconds(steps, i);
+        const mark = mk === null || mk === undefined ? "·"
+          : block ? cue(`${i}-m`, {kind:"block", secs:block, label:tx}, mk, `Time this part, ${clock(block)}`)
+          : esc(mk);
+        const text = parseTimes(tx).map((p, j) => typeof p === "string" ? esc(p)
+          : cue(`${i}-${j}`, p.spec, p.text, `Time ${p.text}, ${p.spec.label}`)).join("");
+        return `<div class="step"><span class="mk">${mark}</span><span class="tx">${text}</span></div>`;
+      }).join("");
+  Timer.paint();
 }
 
 function render(celebrate){
@@ -977,6 +1315,7 @@ function renderToday(g){
   const ext = extList();
   if (!inSeason){
     $("todayBody").classList.add("hidden");
+    $("dock").classList.add("hidden");
     $("extRow").classList.add("hidden");
     $("bulb").classList.add("off");
     $("offseason").classList.remove("hidden");
@@ -1014,6 +1353,7 @@ function renderToday(g){
 
   $("offseason").classList.add("hidden");
   $("todayBody").classList.remove("hidden");
+  $("dock").classList.remove("hidden");
   $("extRow").classList.remove("hidden");
   $("bulb").classList.remove("off");
 
@@ -1386,7 +1726,7 @@ function woOpen(phase, key, label){
   const steps = w.steps || splitMain(w.main);
   $("woTitle").textContent = label;
   $("woFields").innerHTML = `
-    <div class="ed-hint">One step per line. Put a clock or an option letter before a <b>|</b> to mark it: <code>0:00 | Reset and prime</code></div>
+    <div class="ed-hint">One step per line. Put a clock or an option letter before a <b>|</b> to mark it: <code>0:00 | Reset and prime</code>. Any time you write (<code>45 sec/side</code>, <code>8 x 30 sec / 60 sec</code>) becomes a timer.</div>
     <textarea id="woSteps" class="steps-input">${esc(stepsToText(steps))}</textarea>
     <div class="ed-row" style="margin-top:12px"><label>Note</label><input class="grow" type="text" value="${esc(w.tip||"")}" id="woTip" placeholder="optional one-liner"></div>
     <button class="ed-x" style="width:100%; margin-top:10px" id="woPick">${w.pick ? "✓ Pick one of these" : "Pick one of these"}</button>
@@ -1546,6 +1886,20 @@ $("flash").addEventListener("animationend", e => {
   if (e.target.classList.contains("wash")) $("flash").classList.remove("go", "soft");
 });
 
+const tapCue = e => {
+  const el = e.target.closest("[data-cue]");
+  if (el && Timer.cues[el.dataset.cue]) Timer.tap(el.dataset.cue, Timer.cues[el.dataset.cue]);
+};
+$("tSteps").addEventListener("click", tapCue);
+$("tSteps").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-cue]")){ e.preventDefault(); tapCue(e); }
+});
+$("tmGo").addEventListener("click", () => Timer.toggle());
+$("tmClose").addEventListener("click", () => Timer.close());
+document.addEventListener("visibilitychange", () => {   // the system drops the wake lock when hidden
+  if (!document.hidden && Timer.iv){ Timer.tick(); if (Timer.iv) Timer.keepAwake(); }
+});
+
 $("todayBody").addEventListener("scroll", updateFade, {passive:true});
 addEventListener("resize", updateFade);
 
@@ -1661,6 +2015,7 @@ async function loadState(){
     if (e.message === "auth") return; // sign-in is already up
     $("stack").classList.remove("hidden");
     $("todayBody").classList.add("hidden");
+    $("dock").classList.add("hidden");
     $("extRow").classList.add("hidden");
     $("bulb").classList.add("off");
     Bulb.locked = true;
