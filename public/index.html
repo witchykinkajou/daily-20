@@ -652,7 +652,9 @@
 
 <div class="toast hidden" id="toast"></div>
 
-<script>
+<script type="module">
+import * as Cal from "./js/calendar.js";
+
 // ============================================================
 // The program is a document, not code. public/programs/*.json seeds it,
 // a per-profile copy lives in KV, and everything below derives from it.
@@ -666,16 +668,15 @@ let selUnit = null, pastDate = null, pastNum = null, prevBadges = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
-const parseDate = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+// Date arithmetic lives in js/calendar.js so it can be tested without a browser.
+const { fmt, addDays, parseDate } = Cal;
 const monthLen = (y,m) => new Date(y, m+1, 0).getDate();
 
 const START = () => parseDate(program.startDate);
 const SEASON = () => program.seasonDays;
 const extList = () => program.extensions || [];
 const isMonths = () => (program.schedule && program.schedule.mode) === "calendar-months";
-const dayNumOf = d => Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - START())/86400000) + 1;
+const dayNumOf = d => Cal.dayNumOf(program, d);
 const dateOfDay = n => addDays(START(), n-1);
 const todayNum = () => dayNumOf(new Date());
 
@@ -1330,7 +1331,7 @@ function renderToday(g){
       const pre = program.preseason;
       let preDay = null;
       if (pre && pre.startDate){
-        preDay = Math.floor((new Date().setHours(0,0,0,0) - parseDate(pre.startDate))/86400000) + 1;
+        preDay = Cal.dayNumOf(pre, new Date());
         if (preDay < 1 || preDay > (pre.days || 0)) preDay = null;
       }
       $("monthLbl").textContent = preDay ? `PRESEASON · DAY ${preDay} OF ${pre.days}` : "PRESEASON";
@@ -1536,6 +1537,7 @@ const authHeaders = () => ({"Content-Type":"application/json", "X-Profile":getPr
 async function api(method, url, body){
   const r = await fetch(url, {method, headers:authHeaders(), body: body ? JSON.stringify(body) : undefined});
   if (r.status === 401){ showSignIn("Session expired. Sign back in."); throw new Error("auth"); }
+  if (r.status === 429){ showSignIn("Too many attempts. Wait a minute and try again."); throw new Error("auth"); }
   return r.json();
 }
 
